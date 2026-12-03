@@ -1,0 +1,12 @@
+{
+  "extends": "e3_grpo.json",
+  "steps": 5,
+  "batch_size": 2,
+  "grad_accum": 1,
+  "num_generations": 2,
+  "profile_path": null,
+  "adapter": "runs/smoke_sft/adapter",
+  "use_vllm": false,
+  "save_steps": 0,
+  "warmup_steps": 0
+}

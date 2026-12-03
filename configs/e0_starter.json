@@ -1,0 +1,29 @@
+{
+  "stage": "grpo",
+  "seed": 42,
+  "lora": {
+    "r": 8,
+    "alpha": 16,
+    "target_modules": [
+      "q_proj",
+      "v_proj"
+    ],
+    "rank_pattern": {}
+  },
+  "steps": 150,
+  "batch_size": 2,
+  "grad_accum": 4,
+  "lr": 0.00002,
+  "lr_scheduler_type": "linear",
+  "warmup_steps": 0,
+  "num_generations": 4,
+  "temperature": 0.9,
+  "beta": 0.02,
+  "loss_type": "grpo",
+  "scale_rewards": true,
+  "max_completion_length": 64,
+  "use_vllm": false,
+  "reward": "starter",
+  "process_weight": 0,
+  "logging_steps": 5
+}

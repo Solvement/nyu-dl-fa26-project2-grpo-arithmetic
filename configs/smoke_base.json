@@ -1,0 +1,5 @@
+{
+  "extends": "e0_base.json",
+  "limit": 30,
+  "batch_size": 4
+}

@@ -1,0 +1,4 @@
+{
+  "extends": "smoke_base.json",
+  "adapter": "runs/smoke_grpo/adapter"
+}

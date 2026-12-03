@@ -1,0 +1,21 @@
+{
+  "extends": "e2_sft.json",
+  "stage": "grpo",
+  "adapter": "runs/e2_sft/adapter",
+  "profile_path": "runs/e1_sft_profile/profile.json",
+  "steps": 200,
+  "batch_size": 8,
+  "grad_accum": 32,
+  "lr": 0.00001,
+  "num_generations": 8,
+  "temperature": 1,
+  "beta": 0,
+  "loss_type": "dr_grpo",
+  "scale_rewards": false,
+  "use_vllm": true,
+  "vllm_gpu_memory_utilization": 0.3,
+  "reward": "exact",
+  "process_weight": 0,
+  "save_steps": 50,
+  "logging_steps": 1
+}

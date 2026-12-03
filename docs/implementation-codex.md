@@ -1,0 +1,83 @@
+# Codex implementation decisions
+
+Append new entries in chronological order. A changed decision gets a new ID referencing the entry it supersedes.
+
+## C01 · 2026-12-03 · Parallel implementation
+
+- **Background.** Independent modules had to be built before one GPU smoke test.
+- **Options.** Separate Git worktrees or scoped ownership in one checkout.
+- **Choice.** Four Orca workers owned training, data/rewards, inference, and HPC. The integrating worker owned configs, smoke results, plots, tests and publication.
+- **Reasons.** The dispatch started in an uninitialized Git folder. Sharing the checkout let each worker use the same data, model cache and module contracts immediately.
+- **Rejected or deferred.** D04 favors Git worktrees for parallel isolation. This dispatch used file ownership instead. Integration reviewed the shared edits and ran every stage.
+
+## C02 · 2026-12-03 · Entry points and reproducibility
+
+- **Background.** Experiment settings must be repeatable for local GPU tests and Slurm.
+- **Options.** Modify the starter, use separate scripts, or use a package with one CLI and inherited JSON configs.
+- **Choice.** Preserve both starter scripts. Dispatch stages by config, apply explicit CLI overrides last, and archive resolved config, seed, hash, GPU memory, wall time and logged metrics.
+- **Reasons.** The same invocation serves both platforms. E4 inherits E3 settings and changes only its reward.
+- **Rejected or deferred.** YAML would add another input representation. Large trainer checkpoints and environment caches stay outside version control.
+
+## C03 · 2026-12-03 · Data split and trace supervision
+
+- **Background.** SFT needs intermediate targets and the course restricts training inputs.
+- **Options.** Use all provided train rows or hold back 300 additional training examples. For multiplication, use direct, partial-product or digit-carry traces.
+- **Choice.** Use all 1,800 train rows with deterministic steps. Decompose two-digit multipliers into tens and units. Bind trace generation to a canonical train ID, expression and label, and check the Qwen token budget.
+- **Reasons.** The supplied 300-row validation set already supports selection. Partial products provide supervision for the hard shape within 80 tokens.
+- **Rejected or deferred.** Free-form traces would be harder to validate. Digit-carry traces would consume more of the 128-token budget. Follows D01 and D05.
+
+## C04 · 2026-12-03 · LoRA and warm start
+
+- **Background.** The project caps trainable parameters and requires separate SFT and GRPO effects.
+- **Options.** Starter query/value rank 8, broad low-rank adapters, or a new adapter after merging the SFT adapter.
+- **Choice.** Use MLP rank 2 plus attention rank 1 for the main 964,608-parameter adapter. SFTTrainer masks the prompt and supervises the trace plus EOS. Resume that same SFT adapter for GRPO; record one- and two-epoch SFT runs separately.
+- **Reasons.** This implements D03, preserves frozen base weights and permits a direct SFT-to-GRPO comparison. Meta-device PEFT tests verify actual tensors for both shipped placements.
+- **Rejected or deferred.** DoRA, alternative placements and a larger rank sweep are follow-up experiments. The checked-in main recipe uses the one-epoch adapter so all reward arms share a parent.
+
+## C05 · 2026-12-03 · GRPO objective and controls
+
+- **Background.** Reward shaping and formatting can obscure arithmetic improvement.
+- **Options.** Starter GRPO, exact-match Dr. GRPO, format-only, random reward, or a process bonus.
+- **Choice.** Main uses G=8, temperature 1, beta 0, no reward scaling and exact-match Dr. GRPO. Controls change only reward. Optional process credit, capped at 0.2, uses the correct fraction among the first three recognized equations after a correct final answer.
+- **Reasons.** The native TRL trainer supplies sampled rewards, zero-variance group fraction and completion lengths. The controls isolate formatting and chance updates.
+- **Rejected or deferred.** Keep process credit off in the main arm. E0 reproduces the starter's 64-token training rollouts and standard GRPO objective. Its primary validation uses the common 128-token protocol.
+
+## C06 · 2026-12-03 · Pass-rate curriculum
+
+- **Background.** Perfect groups consume rollout budget without reward contrast.
+- **Options.** Uniform sampling, difficulty labels, offline stochastic pass rates or online reprofiling.
+- **Choice.** E1 measures 16 train-only samples per question at T=1 for the base and selected SFT policy. E3/E4 use the same SFT profile, keep a seeded approximately 10% of p=1 rows, and double rows with 0.1 ≤ p ≤ 0.9.
+- **Reasons.** An offline profile is auditable and reusable across reward controls. The reader validates ID coverage, expression identity and correct/k.
+- **Rejected or deferred.** Online profile refresh changes the data distribution over time and would complicate the first controlled comparisons. Defer it until the fixed-profile P0 runs are measured.
+
+## C07 · 2026-12-03 · Evaluation and backend parity
+
+- **Background.** The grader may supply fresh questions and needs one reproducible inference script.
+- **Options.** Use separate evaluation and submission programs, or one greedy predictor supporting both labeled and unlabeled CSVs.
+- **Choice.** Use one predictor, the starter prompt/parser, one completion, matched token limits and explicit Qwen stop IDs and repetition penalty. HF is the reference. Optional Linux vLLM temporarily materializes merged LoRA inference weights for mixed ranks.
+- **Reasons.** The same code generates CSVs and traces, then evaluates labels when provided. Prompt construction takes the expression alone.
+- **Rejected or deferred.** Repeated samples belong only in the train profiler. Different hardware and kernels can break token-for-token identity even with matched decoding settings. Actual Linux parity is pending.
+
+## C08 · 2026-12-03 · Smoke environment and evidence
+
+- **Background.** The RTX 5060 needs native Blackwell kernels and the owner requested brief runs.
+- **Options.** Local CUDA 12.8 environment, CPU fallback, or running the P0 budget locally.
+- **Choice.** Use a project-local Python 3.11 venv and PyTorch 2.7.1+cu128. Test the first 30 validation rows, run five SFT and five GRPO steps at G=2, and evaluate the SFT-only and continued adapters on the same rows.
+- **Reasons.** A real CUDA operation verified sm_120 support. The extra SFT evaluation separates contributions even in a smoke run.
+- **Rejected or deferred.** Keep full P0 and Kaggle submission for later. The subset's difficulty mix and size limit conclusions.
+
+## C09 · 2026-12-03 · HPC environment and scheduling
+
+- **Background.** GPU nodes shut down after sustained low utilization and TRL colocate needs launcher rank variables.
+- **Options.** Install on GPU vs prepare a CPU overlay. Use HF generation or colocated vLLM.
+- **Choice.** Build wheels and prefetch the fixed checkpoint on CPU. A100 jobs use a read-only overlay and offline model loading. Use torchrun with TRL 0.18.1, vLLM 0.8.5 and CUDA 12.4 PyTorch 2.6.0 on the CUDA 12.6 image; L4 is a fallback.
+- **Reasons.** CPU bootstrap avoids idle GPU time. Linux dependency resolution and local Bash dry-runs check package constraints and command construction. Tiered Slurm dependencies link training, profiles and evaluation.
+- **Rejected or deferred.** Actual Slurm scheduling, GPU memory and vLLM kernel behavior require a cluster job. The dispatch expressly left VPN/Duo and HPC execution to the owner, consistent with the access boundary in D07.
+
+## C10 · 2026-12-03 · Report artifacts and public repository
+
+- **Background.** The owner needs a public reproducible codebase without personal identifiers.
+- **Options.** Publish all intermediates, just the code, or code plus compact smoke evidence.
+- **Choice.** Publish the code, supplied CSVs, research, sanitized HPC scripts, report notebook and small smoke outputs. Ignore the course PDF, environments, local run directories, and intermediate weights. Reserve final_adapter for a selected competition adapter.
+- **Reasons.** Compact metrics and traces let readers verify the reported subset scores without rerunning training. The fixed run layout supports regeneration of plots.
+- **Rejected or deferred.** The five-step local adapter is a pipeline check. Publishing it as a final competition model would misrepresent its role. Follows D06.

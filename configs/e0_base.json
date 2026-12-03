@@ -1,0 +1,8 @@
+{
+  "stage": "predict",
+  "seed": 42,
+  "data": "validation.csv",
+  "batch_size": 8,
+  "max_completion_length": 128,
+  "backend": "hf"
+}

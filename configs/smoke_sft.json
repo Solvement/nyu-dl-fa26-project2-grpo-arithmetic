@@ -1,0 +1,7 @@
+{
+  "extends": "e2_sft.json",
+  "steps": 5,
+  "batch_size": 2,
+  "grad_accum": 1,
+  "warmup_steps": 0
+}

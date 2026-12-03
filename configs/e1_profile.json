@@ -1,0 +1,7 @@
+{
+  "stage": "profile",
+  "seed": 42,
+  "k": 16,
+  "batch_size": 16,
+  "max_completion_length": 128
+}

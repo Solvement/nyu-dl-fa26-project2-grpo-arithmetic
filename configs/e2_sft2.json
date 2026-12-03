@@ -1,0 +1,4 @@
+{
+  "extends": "e2_sft.json",
+  "epochs": 2
+}
