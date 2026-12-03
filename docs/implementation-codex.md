@@ -271,3 +271,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** The authenticated OOD gateway outlives individual CPU applications. Jupyter's download action intermittently returned an interrupted transfer.
 - **Choice and reasons.** Use OOD's **Your Jobs** view for passive monitoring and its Files app for private result archives. The Files app showed the same scratch project and transfer directory. Downloading the smoke summary from its filename link reproduced the local SHA-256 exactly. Use the native Jupyter terminal when commands or new Slurm submissions are required.
 - **Rejected.** Keeping an otherwise idle CPU allocation solely for file downloads would add no value.
+
+## C42 · 2026-12-03 · Request owner-assisted access at the Jupyter password prompt
+
+- **Background and options.** OOD still shows a signed-in account and running Jupyter job 55347, but its Connect action opened a Jupyter Server password form. The active-jobs dashboard remains available, and the P0 Slurm dependencies were already submitted.
+- **Choice and reasons.** Ask the coordinator for an owner-connected native terminal before issuing further shell submissions. Retain the existing job IDs and candidate files. Four Kaggle entries have scored.
+- **Rejected.** Retrieving application credentials or typing a password is outside the task's authentication instructions.
