@@ -181,3 +181,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** Smoke 55136 completed on an NVIDIA A100-SXM4-40GB. The five-step GRPO trials measured 16.30 optimizer steps/min with Hugging Face and 73.58 with colocated vLLM. Paired inference matched on 46/50 texts and 46/50 parsed outputs.
 - **Choice and reasons.** Use vLLM for P0 sampled training rollouts and HF greedy for all scored predictions. This uses the faster training backend and keeps the source of leaderboard and selection predictions consistent.
 - **Rejected.** Treating the two inference engines as interchangeable would change four of the 50 parsed predictions. Slurm recorded 222 seconds on one GPU.
+
+## C27 · 2026-12-03 · Register candidates before using the live submission quota
+
+- **Background and options.** Different GPU jobs finish at different times. The daily limit applies across the team, and public scores must stay out of selection.
+- **Choice and reasons.** Register immutable candidate CSV digests together with the matching 300-row validation traces. Sort by recomputed validation accuracy, query Kaggle for the current quota, and verify each CSV again at upload. Keep an in-flight receipt for reconciling ambiguous uploads. Transfer verified HPC files through Jupyter's Download button into ignored local run storage.
+- **Rejected.** Guessing the quota reset or automatically retrying a network-interrupted upload risks spending a slot twice.
