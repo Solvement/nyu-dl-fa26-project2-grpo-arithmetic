@@ -34,7 +34,9 @@ def verify(directory: Path, test: Path) -> dict:
     ids = [r["id"] for r in questions]
     if len(ids) != 600 or len(ids) != len(set(ids)) or stats["predictions"] != len(ids):
         raise ValueError("Expected the 600 official test IDs")
-    for q, row, trace in zip(questions, rows, traces, strict=True):
+    if len(rows) != len(ids) or len(traces) != len(ids):
+        raise ValueError("Missing or extra submission rows or prediction traces")
+    for q, row, trace in zip(questions, rows, traces):
         if (list(row) != ["id", "answer"] or q["id"] != row["id"] or q["id"] != trace["id"]
                 or q["expression"] != trace.get("expression")
                 or not re.fullmatch(r"-?[0-9]+", row["answer"])
