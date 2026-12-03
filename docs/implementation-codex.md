@@ -253,3 +253,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** A single histogram from the frozen policy cannot show how the SFT warm start changes the distribution used to sample GRPO prompts.
 - **Choice and reasons.** Produce a panel for each policy with shared axes, a bin centered at each possible rate from the 16 draws, and separate difficulty curves. Verify every training ID appears once per policy and retain counts at zero and one.
 - **Rejected.** Pooling the policies would hide the change in the number of questions with no sampled reward variation.
+
+## C39 · 2026-12-03 · Recover updated intermediate checkpoints (reverses C37)
+
+- **Background and options.** The one-step starter logged zero reward variance. Checking its actual tensors found zero nonzero values across all 48 LoRA B matrices. Its test file was never submitted.
+- **Choice and reasons.** Move that candidate to held storage. Replay the already approved A100 five-step vLLM smoke from its original SFT adapter, preserving the seed and effective training settings while saving intermediate checkpoints. Compare every candidate's tensors with the parent, evaluate changed checkpoints on all 300 validation rows, and select the best by validation exact match with an earlier-step tie break.
+- **Rejected.** Using the unchanged adapter only to spend a slot would submit the base policy. The replay stays within the smoke recipe and leaves P1 experiment selection with the owner.
