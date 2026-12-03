@@ -139,3 +139,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** An incomplete final line can result from an early model stop or the 128-token limit. Decoded text alone does not establish which one occurred.
 - **Choice and reasons.** Store the backend's stop reason in each prediction trace. For Hugging Face use the generated token suffix, EOS IDs and actual limit. For vLLM record the completion's reported stop reason. Use these data for offline error review.
 - **Rejected.** Estimating the token count from characters could mislabel a format error as truncation.
+
+## C20 · 2026-12-03 · Use the Jupyter terminal for Slurm
+
+- **Background and options.** The two OOD apps expose different terminals. Both CPU allocations can read the same scratch checkout and model cache.
+- **Choice and reasons.** Use the Jupyter terminal on `n2c48m24`. It resolves `/opt/slurm/bin/sbatch`, `/opt/slurm/bin/squeue`, and `/usr/bin/singularity`. Resume the pinned bootstrap there against the existing overlay.
+- **Rejected.** Installing a separate Slurm client inside Code Server would add configuration work. The site-provided Jupyter terminal already supplies these tools.
