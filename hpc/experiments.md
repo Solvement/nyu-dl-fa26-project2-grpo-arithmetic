@@ -7,8 +7,8 @@ Set `SCRATCH` or `SCRATCH_DIR` to your own scratch path in the commands. This ru
 | Item | Value | Notes |
 | --- | --- | --- |
 | GPU-hour allocation | `300.00` (18,000 minutes) | Account `cs_gy_6923-2026fa` |
-| GPU-hours spent | `0.00` | Update after reviewing `sacct` |
-| GPU-hours remaining | `300.00` | Allocation minus spent |
+| Confirmed project GPU-hours | `0.0617` | Completed allocation 55136. Active jobs are accounted after completion. |
+| Allocation less confirmed project usage | `299.9383` | Other account activity may affect the available balance. |
 
 GPU-hours = allocated GPUs × elapsed wall time in hours.
 
@@ -16,6 +16,7 @@ GPU-hours = allocated GPUs × elapsed wall time in hours.
 
 | Run ID | Job ID | Partition | GPUs | Walltime | GPU-hours | Config / changes | Run path | Validation / notes | Next action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `smoke` | 55136 | `c12m85-a100-1` | 1 | 00:03:42 | 0.0617 | 5 SFT, 5 HF GRPO, 5 vLLM GRPO, paired greedy eval | `runs/hpc_smoke/55136` | 46/50 exact texts and 46/50 parsed answers agreed | P0 uses colocated rollouts and HF validation |
 | `e0_base` | — | — | — | — | — | Base model | `runs/e0_base` | — | — |
 | `e0_starter` | — | — | — | — | — | Starter GRPO | `runs/e0_starter` | — | — |
 | `e1_profile_pretrained` | — | — | — | — | — | `e1_profile`, base policy | `runs/e1_profile_pretrained` | — | — |

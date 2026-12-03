@@ -175,3 +175,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** The A100 smoke creates its own HF and colocated GRPO adapters. Its parity trial covers only 50 rows, while Kaggle candidates need comparable 300-row validation scores.
 - **Choice and reasons.** Use a separate scratch checkout for submission inference to preserve the running P0 code. Score each eligible adapter on the full validation set and generate its test artifact in the same allocation. Reuse an existing full validation evaluation when it belongs to that checkpoint.
 - **Rejected.** The parity sample and legacy penalty results do not establish full-validation rank. Transferring datasets or model weights is unnecessary for the Kaggle upload.
+
+## C26 · 2026-12-03 · Keep Hugging Face greedy for scored output
+
+- **Background and options.** Smoke 55136 completed on an NVIDIA A100-SXM4-40GB. The five-step GRPO trials measured 16.30 optimizer steps/min with Hugging Face and 73.58 with colocated vLLM. Paired inference matched on 46/50 texts and 46/50 parsed outputs.
+- **Choice and reasons.** Use vLLM for P0 sampled training rollouts and HF greedy for all scored predictions. This uses the faster training backend and keeps the source of leaderboard and selection predictions consistent.
+- **Rejected.** Treating the two inference engines as interchangeable would change four of the 50 parsed predictions. Slurm recorded 222 seconds on one GPU.
