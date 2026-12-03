@@ -283,3 +283,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** The coordinator clarified that each exact CSV requires separate approval. Four earlier uploads are recorded in the submission ledger. The fifth slot is unused.
 - **Choice and reasons.** Disable the Windows task, check for running upload processes and remove the submission and scheduling commands from the local candidate tool. Continue P0 and present validation scores by difficulty, the candidate CSV and its digest for review.
 - **Rejected.** The earlier daily-slot handoff no longer governs submissions. The retained candidate records are for the coordinator's decision.
+
+## C44 · 2026-12-03 · Monitor P0 through the authenticated dashboard (reverses C42)
+
+- **Background and options.** The coordinator specified the Connect to Jupyter action in My Interactive Sessions, followed by a fresh CPU Jupyter launch if needed. Connect again opened a password form, and the standard application launch form returned a missing sub-app form error.
+- **Choice and reasons.** Use the existing OOD Active Jobs and Files views. All P0 training, evaluation, ranking and report export jobs already have Slurm IDs. The frozen-policy profile directory contains the finished profile, history and statistics. Only a failed job requiring a new shell command would need another terminal.
+- **Rejected.** Owner-assisted login is unnecessary for monitoring and downloading the existing experiment outputs.
