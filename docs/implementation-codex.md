@@ -157,3 +157,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** Provisioning and GPU startup are asynchronous. Submitting the entire experiment graph before the smoke could repeat an environment failure across several allocations.
 - **Choice and reasons.** A scratch-side CPU process waits for the smoke summary and checks that SFT and Hugging Face GRPO ran five steps and that greedy HF inference succeeded. It then starts the graph with colocated vLLM when its training stage succeeded, or HF on a recorded vLLM failure. All P0 validation uses HF greedy.
 - **Rejected.** Waiting for a scheduler poll to trigger each dependency adds idle time. The gate reads scratch files and the launcher records the individual Slurm allocations.
+
+## C23 · 2026-12-03 · Use the five daily Kaggle entries with validation-ranked GRPO candidates
+
+- **Background and options.** The owner authorized live submissions and supplied the joined competition. Its Rules page specifies five submissions per team per day. The authenticated CLI also reported zero used and five remaining before the first upload.
+- **Choice and reasons.** Re-evaluate eligible local GRPO adapters on all 300 validation rows under the updated plain-greedy protocol, then generate the official 600 test predictions with the same fixed decoder. Rank eligible checkpoints by validation accuracy and keep public scores for auditing only. Record the checkpoint, validation count, CSV digest and Kaggle reference. [Competition rules](https://www.kaggle.com/competitions/nyu-dl-f26-project-2/rules)
+- **Deferred.** Use the existing authenticated OOD file interface to transfer HPC-generated candidates. The first eligible local adapter is already on this PC.

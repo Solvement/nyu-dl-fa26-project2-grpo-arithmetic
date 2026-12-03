@@ -8,6 +8,7 @@ from typing import Any
 
 from reward import INVALID, parse_answer
 from .inference import (
+    GREEDY_REPETITION_PENALTY,
     cleanup_inference,
     format_prompts,
     generate_completions,
@@ -109,6 +110,9 @@ def run(cfg: dict[str, Any], recorder: Any) -> list[dict[str, Any]]:
         "active_trainable_parameters": 0,
         "frozen_parameters": frozen_parameters,
         "backend": backend,
+        "decoding": {"mode": "greedy", "completions_per_question": 1,
+                     "max_new_tokens": max_tokens, "repetition_penalty": GREEDY_REPETITION_PENALTY,
+                     "prompt": "reward.messages", "parser": "reward.parse_answer"},
     }
     history = [{"stage": "predict", **extra}]
     recorder.finish(history, adapter_parameters, **extra)
