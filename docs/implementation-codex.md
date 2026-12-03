@@ -259,3 +259,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** The one-step starter logged zero reward variance. Checking its actual tensors found zero nonzero values across all 48 LoRA B matrices. Its test file was never submitted.
 - **Choice and reasons.** Move that candidate to held storage. Replay the already approved A100 five-step vLLM smoke from its original SFT adapter, preserving the seed and effective training settings while saving intermediate checkpoints. Compare every candidate's tensors with the parent, evaluate changed checkpoints on all 300 validation rows, and select the best by validation exact match with an earlier-step tie break.
 - **Rejected.** Using the unchanged adapter only to spend a slot would submit the base policy. The replay stays within the smoke recipe and leaves P1 experiment selection with the owner.
+
+## C40 · 2026-12-03 · Use fresh Jupyter forms when the cached relaunch fails
+
+- **Background and options.** OOD marked the second CPU application complete while the experiment graph was running. The cached relaunch form returned an error about a missing local sub-app form.
+- **Choice and reasons.** Use the standard Jupyter launch form on the still-authenticated dashboard with the same account, CPU partition and zero GPUs. Check the scratch receipt before submitting the recovery smoke. Keep packaging and training dependencies in Slurm so they survive CPU application turnover.
+- **Rejected.** Restarting P0 from the beginning or opening the standalone OOD terminal would be unnecessary.
