@@ -295,3 +295,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** A lexical ordering of run names can illustrate step 100 when step 50 has the same score and was selected by the numeric checkpoint rule.
 - **Choice and reasons.** Illustrate a highest-scoring run. At equal scores prefer a numbered checkpoint, then the lowest step, then the arm name. Include at least one correct example from each difficulty when available. Show every failure if fewer than five exist.
 - **Rejected.** Filling missing failures with examples from a different checkpoint would misrepresent the selected model.
+
+## C46 · 2026-12-03 · Preserve completed checkpoints and recover the requested step count
+
+- **Background and options.** Slurm completed the three GRPO training jobs, but the step-200 evaluator could not find its adapter. The E3 trainer directory contains checkpoints 50, 100 and 150. E3 history records a final optimizer step of 195.
+- **Choice and reasons.** Keep the completed evaluations, diagnose the pinned trainer's step accounting, and recover a genuine step 200 using the saved training state where possible. Preserve the requested seed, curriculum, optimizer and reward settings. Score a checkpoint under its actual optimizer step.
+- **Rejected.** Presenting the saved step-195 policy as step 200 would hide a difference in training exposure. Repeating successful earlier evaluations would consume additional GPU time.
