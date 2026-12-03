@@ -26,3 +26,7 @@ fi
 printf '%s\n' "$VALIDATION_DIR" > "$CANDIDATE_DIR/validation_source.txt"
 DATA=test.csv OUTPUT_DIR="$CANDIDATE_DIR/test" bash hpc/scripts/train_template.sbatch
 python3 -m grpo_arith.submission "$CANDIDATE_DIR/test" > "$CANDIDATE_DIR/verified.json"
+if [[ -n "${BUNDLE_DIR:-}" ]]; then
+  python3 hpc/scripts/bundle_candidate.py "$CANDIDATE_DIR" "$VALIDATION_DIR" "$ADAPTER" \
+    "$BUNDLE_DIR/$(basename "$CANDIDATE_DIR").zip"
+fi

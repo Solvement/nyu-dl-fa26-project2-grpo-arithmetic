@@ -229,3 +229,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** The independent one- and two-epoch fits both completed on A100. The fixed HF decoder scored 297/300 and 294/300 respectively.
 - **Choice and reasons.** Use the one-epoch adapter for post-SFT profiling and all three GRPO arms. Its validation breakdown was 100/100 easy, 100/100 medium and 97/100 hard. Two epochs scored 99, 98 and 97 in the same strata.
 - **Rejected.** The lower-scoring second epoch and training loss did not determine the warm start. The Kaggle queue requires GRPO training, so these SFT-only models serve as controls.
+
+## C35 · 2026-12-03 · Preserve each eligible checkpoint with its scored outputs
+
+- **Background and options.** The daily quota spans several days, and an interactive CPU session can end while GPU jobs continue. The exact adapter is required to reproduce a submission.
+- **Choice and reasons.** Run official test inference for the twelve E3/E4 checkpoint candidates under Slurm after their validation jobs. Package the two PEFT files, inference commit, validation traces and verified test predictions in a private OOD download. Choose uploads on the PC in descending validation order.
+- **Rejected.** A background packaging process tied to an interactive shell can disappear when its CPU node is reclaimed. Raw personal scratch paths stay in ignored local run files.
