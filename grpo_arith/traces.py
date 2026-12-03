@@ -23,7 +23,7 @@ def _eval_node(node: ast.AST, steps: list[str]) -> tuple[int, str]:
         left, left_text = _eval_node(node.left, steps)
         right, right_text = _eval_node(node.right, steps)
         fn, symbol = _OPS[type(node.op)]
-        if isinstance(node.op, ast.Mult) and 10 <= right <= 99:
+        if isinstance(node.op, ast.Mult) and 10 <= right <= 99 and right % 10:
             value = _append_operation(left, right, steps)
         else:
             value = fn(left, right)

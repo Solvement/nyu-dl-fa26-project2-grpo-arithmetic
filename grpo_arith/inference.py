@@ -11,9 +11,9 @@ from reward import messages
 
 MAX_COMPLETION_LENGTH = 128
 ADAPTER_PARAMETER_CAP = 1_000_000
-# Values from the fixed Instruct checkpoint's generation_config.json.
+# EOS IDs from the fixed Instruct checkpoint's generation_config.json.
 QWEN_EOS_IDS = [151645, 151643]
-GREEDY_REPETITION_PENALTY = 1.1
+GREEDY_REPETITION_PENALTY = 1.0
 
 
 def validate_max_tokens(value: Any) -> int:

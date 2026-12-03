@@ -97,3 +97,21 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Choice.** Inspect only the directory listings and the unsubmitted Code Server form. Return to the signed-in dashboard.
 - **Reasons.** Files showed the default image at `/share/apps/images/cuda12.6.2-cudnn9.5.0-devel-ubuntu24.04.1.sif`, the template at `/share/apps/overlay-fs-ext3/overlay-25GB-500K.ext3.gz`, and a scratch shortcut following `/scratch/$USER`. The same template directory listed `overlay-15GB-500K.ext3.gz` and `overlay-50G-10M.ext3.gz`.
 - **Rejected or deferred.** The form exposes a free-text partition field. Partition availability, allocation and runtime validation still require a later cluster check. No session or job was launched.
+
+## C13 · 2026-12-03 · Plain greedy decoding (reverses C07 on repetition penalty)
+
+- **Background and options.** The owner reviewed Qwen's default 1.1 repetition penalty and asked for plain greedy inference.
+- **Choice and reasons.** Both generation backends explicitly set 1.0. This leaves logits unchanged when the model repeats digits in the final answer. Both backend settings have regression coverage.
+- **Deferred.** A penalty ablation would need a separate experiment. The Task A smoke evidence retains its historical settings.
+
+## C14 · 2026-12-03 · Direct product for a multiple of ten
+
+- **Background and options.** The partial-product trace added a zero term even when the tens product already gave the answer.
+- **Choice and reasons.** Emit a single multiplication line for a zero units digit. For other two-digit multipliers keep both partial products. This shortens the SFT targets and preserves their arithmetic.
+- **Rejected.** Training on zero terms would spend tokens on operations that add no information.
+
+## C15 · 2026-12-03 · Include the orchestrator log
+
+- **Background and options.** The owner's log was intentionally left untracked in Task A. The owner has now requested publication as supplied.
+- **Choice and reasons.** Stage the existing file directly and verify its committed contents against the working copy. This preserves the owner's original decisions and their history.
+- **Rejected.** No editorial changes or reformatting are needed.

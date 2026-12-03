@@ -143,6 +143,7 @@ def test_hf_and_vllm_greedy_protocol_match_on_cpu(monkeypatch):
         hf, tokenizer, prompts, backend="hf", max_tokens=32
     )
     assert hf.args["do_sample"] is False
+    assert hf.args["repetition_penalty"] == 1.0
     assert hf.args["num_beams"] == 1
     assert hf.args["num_return_sequences"] == 1
 
@@ -159,7 +160,7 @@ def test_hf_and_vllm_greedy_protocol_match_on_cpu(monkeypatch):
     assert hf_texts == vllm_texts == ["FINAL: 5"]
     assert vllm.prompts == prompts
     assert vllm.params.kwargs == {"temperature": 0.0, "max_tokens": 32, "n": 1,
-                                  "repetition_penalty": 1.1, "stop_token_ids": inference.QWEN_EOS_IDS}
+                                  "repetition_penalty": 1.0, "stop_token_ids": inference.QWEN_EOS_IDS}
 
 
 def test_vllm_loader_counts_base_without_loading_weights(monkeypatch):

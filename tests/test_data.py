@@ -88,6 +88,11 @@ def test_two_digit_multiplication_is_split_into_partial_products():
     assert "6992 - 36 = 6956" in trace
     assert "76 * 92 =" not in trace
 
+
+def test_exact_tens_use_a_single_product():
+    row = next(row for row in load_train_rows() if row["expression"] == "33 * 50 - 83")
+    assert trace_for_row(row) == "33 * 50 = 1650\n1650 - 83 = 1567\nFINAL: 1567"
+
 def test_all_traces_fit_official_tokenizer_limit():
     from transformers import AutoTokenizer
 

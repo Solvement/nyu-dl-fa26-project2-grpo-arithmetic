@@ -1,5 +1,7 @@
 # Local GPU smoke test · December 3, 2026
 
+These Task A measurements used a greedy repetition penalty of 1.1 and included zero partial products in SFT traces. Task B uses plain greedy decoding at 1.0 and shorter targets for exact tens. The historical numbers below belong to the Task A protocol.
+
 The first 30 official validation rows contained 9 easy, 12 medium and 9 hard questions. All 90 completions across the three evaluations passed the fixed parser. The source data, seed 42, batch size 4, prompt, parser, and 128-token greedy protocol were identical for all three policies.
 
 | Policy | Overall | Easy | Medium | Hard |
