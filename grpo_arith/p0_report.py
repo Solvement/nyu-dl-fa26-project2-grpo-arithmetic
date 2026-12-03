@@ -367,12 +367,22 @@ def build_report(run_root: str | Path, output_dir: str | Path, slurm_file: str |
 
     # One compact set of examples from the strongest recorded validation run.
     # This is selection for illustration only; correctness is always trace-derived.
-    example_run = sorted(runs, key=lambda run: (
-        -scores[run["name"]]["all"]["accuracy"], run["name"]
-    ))[0]
+    def example_rank(run):
+        arm, step = _arm_and_checkpoint(run)
+        return (-scores[run["name"]]["all"]["correct"], step is None,
+                step if step is not None else 0, arm or "", run["name"])
+
+    example_run = min(runs, key=example_rank)
     ranked = sorted(example_run["traces"], key=lambda item: str(item["id"]))
     for correct in (True, False):
-        picked = [item for item in ranked if bool(item["correct"]) is correct][:5]
+        pool = [item for item in ranked if bool(item["correct"]) is correct]
+        strata = ("easy", "medium", "hard") if correct else ()
+        picked = []
+        for difficulty in strata:
+            match = next((item for item in pool if item.get("difficulty") == difficulty), None)
+            if match is not None:
+                picked.append(match)
+        picked.extend([item for item in pool if item not in picked][:5 - len(picked)])
         for item in picked:
             examples.append({"run": example_run["name"], "result": "success" if correct else "failure", "id": item["id"], "difficulty": item.get("difficulty"), "expression": item.get("expression"), "gold": item.get("gold"), "prediction": item.get("prediction"), "completion": item.get("completion"), "correct": bool(item["correct"]), "error_type": classify_example(item), "finish_reason": item.get("finish_reason")})
 

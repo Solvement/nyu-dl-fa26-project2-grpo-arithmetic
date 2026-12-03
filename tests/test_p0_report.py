@@ -98,7 +98,11 @@ def test_builds_report_and_selects_earliest_checkpoint_on_tie(tmp_path):
     assert data["profile_rows"] == 4
     assert data["profiles"]["e1"]["hard"]["mean_p"] == 0.75
     assert data["profiles"]["e1_sft_profile"]["all"]["perfect"] == 2
-    assert len(list(csv.DictReader((out / "representative_examples.csv").open(encoding="utf-8")))) == 10
+    with (out / "representative_examples.csv").open(encoding="utf-8") as stream:
+        examples = list(csv.DictReader(stream))
+    assert len(examples) == 10
+    assert {row["run"] for row in examples} == {"e3_step50_val"}
+    assert {row["difficulty"] for row in examples if row["result"] == "success"} == {"easy", "medium", "hard"}
     assert (out / "training_curves.png").exists()
     assert (out / "e1_histogram.png").exists()
     assert (out / "report.md").exists()

@@ -289,3 +289,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** The coordinator specified the Connect to Jupyter action in My Interactive Sessions, followed by a fresh CPU Jupyter launch if needed. Connect again opened a password form, and the standard application launch form returned a missing sub-app form error.
 - **Choice and reasons.** Use the existing OOD Active Jobs and Files views. All P0 training, evaluation, ranking and report export jobs already have Slurm IDs. The frozen-policy profile directory contains the finished profile, history and statistics. Only a failed job requiring a new shell command would need another terminal.
 - **Rejected.** Owner-assisted login is unnecessary for monitoring and downloading the existing experiment outputs.
+
+## C45 · 2026-12-03 · Choose validation examples before seeing GRPO scores
+
+- **Background and options.** A lexical ordering of run names can illustrate step 100 when step 50 has the same score and was selected by the numeric checkpoint rule.
+- **Choice and reasons.** Illustrate a highest-scoring run. At equal scores prefer a numbered checkpoint, then the lowest step, then the arm name. Include at least one correct example from each difficulty when available. Show every failure if fewer than five exist.
+- **Rejected.** Filling missing failures with examples from a different checkpoint would misrepresent the selected model.
