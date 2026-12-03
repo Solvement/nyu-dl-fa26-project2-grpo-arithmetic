@@ -163,3 +163,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** The owner authorized live submissions and supplied the joined competition. Its Rules page specifies five submissions per team per day. The authenticated CLI also reported zero used and five remaining before the first upload.
 - **Choice and reasons.** Re-evaluate eligible local GRPO adapters on all 300 validation rows under the updated plain-greedy protocol, then generate the official 600 test predictions with the same fixed decoder. Rank eligible checkpoints by validation accuracy and keep public scores for auditing only. Record the checkpoint, validation count, CSV digest and Kaggle reference. [Competition rules](https://www.kaggle.com/competitions/nyu-dl-f26-project-2/rules)
 - **Deferred.** Use the existing authenticated OOD file interface to transfer HPC-generated candidates. The first eligible local adapter is already on this PC.
+
+## C24 · 2026-12-03 · Reduce local inference batch size after CUDA OOM
+
+- **Background and options.** The eight-question batch exhausted CUDA memory during the 300-row smoke-adapter validation on the 8 GB laptop. The incomplete run had no scored artifact.
+- **Choice and reasons.** Retry full local validation and test generation sequentially with four questions per batch, with retries of two and one only on CUDA OOM. Keep the fixed template, single greedy completion, token cap and parser. Record the effective batch size in each run configuration.
+- **Rejected.** Truncating responses or scoring a partial validation set would change the evaluation.
