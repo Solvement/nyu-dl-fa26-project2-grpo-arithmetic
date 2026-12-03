@@ -151,3 +151,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** The CPU bootstrap installs several large CUDA wheels. Launching the smoke during installation could mount an incomplete environment or leave an A100 idle.
 - **Choice and reasons.** Submit once from Jupyter after the bootstrap exits successfully, with its Slurm receipt on scratch. Release the auxiliary Code Server CPU allocation after verifying the shared files from Jupyter.
 - **Deferred.** P0 rollout submissions wait for measured smoke and parity results.
+
+## C22 · 2026-12-03 · Start P0 after the recorded smoke outcome
+
+- **Background and options.** Provisioning and GPU startup are asynchronous. Submitting the entire experiment graph before the smoke could repeat an environment failure across several allocations.
+- **Choice and reasons.** A scratch-side CPU process waits for the smoke summary and checks that SFT and Hugging Face GRPO ran five steps and that greedy HF inference succeeded. It then starts the graph with colocated vLLM when its training stage succeeded, or HF on a recorded vLLM failure. All P0 validation uses HF greedy.
+- **Rejected.** Waiting for a scheduler poll to trigger each dependency adds idle time. The gate reads scratch files and the launcher records the individual Slurm allocations.
