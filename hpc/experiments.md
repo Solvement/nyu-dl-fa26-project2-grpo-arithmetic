@@ -7,8 +7,8 @@ Set `SCRATCH` or `SCRATCH_DIR` to your own scratch path in the commands. This ru
 | Item | Value | Notes |
 | --- | --- | --- |
 | GPU-hour allocation | `300.00` (18,000 minutes) | Account `cs_gy_6923-2026fa` |
-| Confirmed project GPU-hours | `0.0617` | Completed allocation 55136. Active jobs are accounted after completion. |
-| Allocation less confirmed project usage | `299.9383` | Other account activity may affect the available balance. |
+| Confirmed project GPU-hours | `0.6133` | Eleven completed GPU allocations through 22:07 UTC on December 3. |
+| Allocation less confirmed project usage | `299.3867` | Other account activity may affect the available balance. |
 
 GPU-hours = allocated GPUs × elapsed wall time in hours.
 
@@ -17,12 +17,18 @@ GPU-hours = allocated GPUs × elapsed wall time in hours.
 | Run ID | Job ID | Partition | GPUs | Walltime | GPU-hours | Config / changes | Run path | Validation / notes | Next action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `smoke` | 55136 | `c12m85-a100-1` | 1 | 00:03:42 | 0.0617 | 5 SFT, 5 HF GRPO, 5 vLLM GRPO, paired greedy eval | `runs/hpc_smoke/55136` | 46/50 exact texts and 46/50 parsed answers agreed | P0 uses colocated rollouts and HF validation |
-| `e0_base` | — | — | — | — | — | Base model | `runs/e0_base` | — | — |
-| `e0_starter` | — | — | — | — | — | Starter GRPO | `runs/e0_starter` | — | — |
+| `e0_base` | 55190 | A100 | 1 | 00:00:56 | 0.0156 | Frozen base | `e0_base` | 139/300 validation | Complete |
+| `e0_starter` | 55191 | A100 | 1 | 00:05:32 | 0.0922 | Starter GRPO, 150 steps | `e0_starter` | 540,672 parameters | Complete |
+| `e0_starter_val` | 55192 | A100 | 1 | 00:00:59 | 0.0164 | Starter validation | `e0_starter_val` | 138/300 | Complete |
 | `e1_profile_pretrained` | — | — | — | — | — | `e1_profile`, base policy | `runs/e1_profile_pretrained` | — | — |
 | `e1_sft_profile` | — | — | — | — | — | `e1_profile`, SFT adapter | `runs/e1_sft_profile` | — | — |
-| `e2_sft` | — | — | — | — | — | SFT warm start | `runs/e2_sft` | — | — |
-| `e2_sft2` | — | — | — | — | — | Alternate SFT config | `runs/e2_sft2` | — | — |
+| `e2_sft` | 55194 | A100 | 1 | 00:02:08 | 0.0356 | One epoch | `e2_sft` | 964,608 parameters | Complete |
+| `e2_sft2` | 55195 | A100 | 1 | 00:03:36 | 0.0600 | Two epochs | `e2_sft2` | 964,608 parameters | Complete |
+| `e2_sft_val` | 55196 | A100 | 1 | 00:02:37 | 0.0436 | One-epoch validation | `e2_sft_val` | 297/300 | Selected |
+| `e2_sft2_val` | 55197 | A100 | 1 | 00:02:29 | 0.0414 | Two-epoch validation | `e2_sft2_val` | 294/300 | Complete |
+| `k-smoke-hf` | 55186 | A100 | 1 | 00:06:46 | 0.1128 | Full validation + test | `hpc-smoke-55136-hf` | 254/300 | Submitted |
+| `k-smoke-vllm` | 55187 | A100 | 1 | 00:06:54 | 0.1150 | Full HF validation + test | `hpc-smoke-55136-vllm` | 258/300 | Submitted |
+| `k-p0-starter` | 55219 | A100 | 1 | 00:01:09 | 0.0192 | HF test, existing full validation | `p0-starter-55191` | 138/300 | Submitted |
 | `e3_grpo` | — | — | — | — | — | GRPO from SFT adapter | `runs/e3_grpo` | — | — |
 | `e4a_format` | — | — | — | — | — | Format-only control | `runs/e4a_format` | — | — |
 | `e4b_random` | — | — | — | — | — | Random-reward control | `runs/e4b_random` | — | — |

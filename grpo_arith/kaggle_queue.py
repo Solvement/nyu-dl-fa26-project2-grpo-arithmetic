@@ -33,7 +33,7 @@ def csv_rows(path):
         return list(csv.DictReader(stream))
 
 
-def register(name, step, val, test):
+def register(name, step, val, test, eligible_at=None):
     if not re.fullmatch(r"[a-zA-Z0-9_-]+", name) or step < 1:
         raise ValueError("Use a plain run name and a positive GRPO checkpoint step")
     validation = read(val / "config.json")
@@ -58,6 +58,11 @@ def register(name, step, val, test):
     record = {"name": name, "step": step, "correct": correct, "validation": str(val.resolve()),
               "test": str(test.resolve()), "sha256": tested["sha256"],
               "message": f"{name} step {step} val {correct}/300 ({correct/300:.2%})"}
+    if eligible_at:
+        release = datetime.fromisoformat(eligible_at)
+        if release.tzinfo is None or release >= CLOSE:
+            raise ValueError("An eligibility time needs a UTC offset and must precede closing")
+        record["eligible_at"] = release.isoformat()
     path = QUEUE / f"{name}-step-{step}.json"
     if path.exists():
         previous = read(path)
@@ -132,6 +137,8 @@ def drain():
     for path, item in records:
         if item["message"] in remote or item.get("sent_at"):
             continue
+        if item.get("eligible_at") and datetime.now(timezone.utc) < datetime.fromisoformat(item["eligible_at"]):
+            continue
         quota = json.loads(cli("submission-limits", COMPETITION, "--json"))
         if int(quota.get("numAllowedNow", 0)) <= 0 or datetime.now(timezone.utc) >= CLOSE:
             return
@@ -176,13 +183,14 @@ def main():
     candidate.add_argument("step", type=int)
     candidate.add_argument("validation", type=Path)
     candidate.add_argument("test", type=Path)
+    candidate.add_argument("--eligible-at", help="Earliest upload time, ISO 8601 with UTC offset")
     actions.add_parser("drain")
     actions.add_parser("scheduled")
     actions.add_parser("sync")
     args = parser.parse_args()
     QUEUE.mkdir(parents=True, exist_ok=True)
     if args.action == "register":
-        register(args.name, args.step, args.validation, args.test)
+        register(args.name, args.step, args.validation, args.test, args.eligible_at)
     elif args.action == "sync":
         sync()
     else:

@@ -235,3 +235,15 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** The daily quota spans several days, and an interactive CPU session can end while GPU jobs continue. The exact adapter is required to reproduce a submission.
 - **Choice and reasons.** Run official test inference for the twelve E3/E4 checkpoint candidates under Slurm after their validation jobs. Package the two PEFT files, inference commit, validation traces and verified test predictions in a private OOD download. Choose uploads on the PC in descending validation order.
 - **Rejected.** A background packaging process tied to an interactive shell can disappear when its CPU node is reclaimed. Raw personal scratch paths stay in ignored local run files.
+
+## C36 · 2026-12-03 · Kaggle entry 59319576
+
+- **Background and options.** A daily slot and a verified 600-row test file were available. Eligible registered candidates were ordered by full-validation exact match.
+- **Choice and reasons.** Submit `p0-starter-55191 step 150 val 138/300 (46.00%)` using the verified plain-greedy output. The checkpoint scored 138/300 on validation.
+- **Deferred.** Candidates awaiting evaluation enter the queue after verification. The public score is recorded in the submission table and excluded from model selection.
+
+## C37 · 2026-12-03 · Keep today's last slot available for stronger candidates
+
+- **Background and options.** Four submissions have been accepted. The local one-step starter also has a verified test file and 138/300 validation. The matched GRPO arms are waiting for the selected SFT policy's training profile.
+- **Choice and reasons.** Register the one-step starter as a standby that becomes eligible at 23:10 UTC. The hourly queue will prioritize any stronger registered candidate, and use the standby if it is the only candidate ready for the last slot.
+- **Deferred.** The standby could be uploaded immediately. Its low validation score favors waiting while there is time for another eligible model.
