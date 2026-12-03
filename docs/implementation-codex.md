@@ -265,3 +265,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** OOD marked the second CPU application complete while the experiment graph was running. The cached relaunch form returned an error about a missing local sub-app form.
 - **Choice and reasons.** Use the standard Jupyter launch form on the still-authenticated dashboard with the same account, CPU partition and zero GPUs. Check the scratch receipt before submitting the recovery smoke. Keep packaging and training dependencies in Slurm so they survive CPU application turnover.
 - **Rejected.** Restarting P0 from the beginning or opening the standalone OOD terminal would be unnecessary.
+
+## C41 · 2026-12-03 · Monitor and transfer through the persistent OOD dashboard
+
+- **Background and options.** The authenticated OOD gateway outlives individual CPU applications. Jupyter's download action intermittently returned an interrupted transfer.
+- **Choice and reasons.** Use OOD's **Your Jobs** view for passive monitoring and its Files app for private result archives. The Files app showed the same scratch project and transfer directory. Downloading the smoke summary from its filename link reproduced the local SHA-256 exactly. Use the native Jupyter terminal when commands or new Slurm submissions are required.
+- **Rejected.** Keeping an otherwise idle CPU allocation solely for file downloads would add no value.
