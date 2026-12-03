@@ -187,3 +187,15 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** Different GPU jobs finish at different times. The daily limit applies across the team, and public scores must stay out of selection.
 - **Choice and reasons.** Register immutable candidate CSV digests together with the matching 300-row validation traces. Sort by recomputed validation accuracy, query Kaggle for the current quota, and verify each CSV again at upload. Keep an in-flight receipt for reconciling ambiguous uploads. Transfer verified HPC files through Jupyter's Download button into ignored local run storage.
 - **Rejected.** Guessing the quota reset or automatically retrying a network-interrupted upload risks spending a slot twice.
+
+## C28 · 2026-12-03 · Kaggle entry 59319124
+
+- **Background and options.** A daily slot and a verified 600-row test file were available. Eligible registered candidates were ordered by full-validation exact match.
+- **Choice and reasons.** Submit `hpc-smoke-55136-vllm step 5 val 258/300 (86.00%)` using the verified plain-greedy output. The checkpoint scored 258/300 on validation.
+- **Deferred.** Candidates awaiting evaluation enter the queue after verification. The public score is recorded in the submission table and excluded from model selection.
+
+## C29 · 2026-12-03 · Kaggle entry 59319126
+
+- **Background and options.** A daily slot and a verified 600-row test file were available. Eligible registered candidates were ordered by full-validation exact match.
+- **Choice and reasons.** Submit `hpc-smoke-55136-hf step 5 val 254/300 (84.67%)` using the verified plain-greedy output. The checkpoint scored 254/300 on validation.
+- **Deferred.** Candidates awaiting evaluation enter the queue after verification. The public score is recorded in the submission table and excluded from model selection.
