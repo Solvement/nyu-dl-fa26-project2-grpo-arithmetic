@@ -247,3 +247,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** Four submissions have been accepted. The local one-step starter also has a verified test file and 138/300 validation. The matched GRPO arms are waiting for the selected SFT policy's training profile.
 - **Choice and reasons.** Register the one-step starter as a standby that becomes eligible at 23:10 UTC. The hourly queue will prioritize any stronger registered candidate, and use the standby if it is the only candidate ready for the last slot.
 - **Deferred.** The standby could be uploaded immediately. Its low validation score favors waiting while there is time for another eligible model.
+
+## C38 · 2026-12-03 · Plot both E1 policies against the same training IDs
+
+- **Background and options.** A single histogram from the frozen policy cannot show how the SFT warm start changes the distribution used to sample GRPO prompts.
+- **Choice and reasons.** Produce a panel for each policy with shared axes, a bin centered at each possible rate from the 16 draws, and separate difficulty curves. Verify every training ID appears once per policy and retain counts at zero and one.
+- **Rejected.** Pooling the policies would hide the change in the number of questions with no sampled reward variation.

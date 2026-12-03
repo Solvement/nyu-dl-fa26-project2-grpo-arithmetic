@@ -73,6 +73,13 @@ def test_builds_report_and_selects_earliest_checkpoint_on_tie(tmp_path):
         {"id": "train_1", "p": 0.25, "k": 4, "correct": 1},
         {"id": "train_2", "p": 0.75, "k": 4, "correct": 3},
     ])
+    second_profile = root / "e1_sft_profile"
+    second_profile.mkdir()
+    _write_json(second_profile / "config.json", {"stage": "profile"})
+    _write_json(second_profile / "profile.json", [
+        {"id": "train_1", "p": 1, "k": 4, "correct": 4},
+        {"id": "train_2", "p": 1, "k": 4, "correct": 4},
+    ])
     train = root / "e3_grpo"
     train.mkdir()
     _write_json(train / "config.json", {"stage": "grpo", "lr": 1e-5, "steps": 100})
@@ -88,7 +95,9 @@ def test_builds_report_and_selects_earliest_checkpoint_on_tie(tmp_path):
     assert data["runs"][0]["scores"]["all"]["count"] == 300
     assert data["runs"][0]["peak_allocated_gib"] == 12.5
     assert data["slurm_accounting"][0]["gpu_hours"] == 1.5
-    assert data["profile_rows"] == 2
+    assert data["profile_rows"] == 4
+    assert data["profiles"]["e1"]["hard"]["mean_p"] == 0.75
+    assert data["profiles"]["e1_sft_profile"]["all"]["perfect"] == 2
     assert len(list(csv.DictReader((out / "representative_examples.csv").open(encoding="utf-8")))) == 10
     assert (out / "training_curves.png").exists()
     assert (out / "e1_histogram.png").exists()

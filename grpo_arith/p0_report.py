@@ -233,29 +233,32 @@ def _checkpoint_selection(runs: list[dict[str, Any]], scores: dict[str, Any]) ->
     return selected
 
 
-def _load_profile(root: Path) -> tuple[list[dict[str, Any]], str | None]:
-    profiles = []
+def _load_profiles(root: Path) -> tuple[dict[str, list[dict[str, Any]]], str | None]:
+    profiles = {}
     for path in sorted(root.rglob("profile.json")):
         config = _json(path.parent / "config.json", {}) or {}
         if config.get("stage") == "profile":
             data = _json(path)
             if isinstance(data, list):
-                profiles.append((path, data))
+                profiles[path.parent.relative_to(root).as_posix()] = data
     if not profiles:
-        return [], None
-    path, values = profiles[0]
+        return {}, None
     train_path = root / "train.csv"
     if not train_path.exists():
         train_path = Path.cwd() / "train.csv"
     if not train_path.exists():
-        return values, f"Training difficulty labels unavailable (could not find train.csv for {path})"
+        return profiles, "Training difficulty labels unavailable (train.csv missing)"
     difficulties = {row["id"]: row.get("difficulty", "unknown") for row in _csv(train_path)}
-    for item in values:
-        item["difficulty"] = difficulties.get(str(item.get("id")), "unknown")
-    return values, None
+    for label, values in profiles.items():
+        ids = [str(item["id"]) for item in values]
+        if len(set(ids)) != len(ids) or set(ids) != set(difficulties):
+            raise ValueError(f"{label} does not cover each training ID exactly once")
+        for item in values:
+            item["difficulty"] = difficulties[str(item["id"])]
+    return profiles, None
 
 
-def _plots(runs: list[dict[str, Any]], profile: list[dict[str, Any]], out: Path) -> None:
+def _plots(runs: list[dict[str, Any]], profiles: dict[str, list[dict[str, Any]]], out: Path) -> None:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -278,17 +281,19 @@ def _plots(runs: list[dict[str, Any]], profile: list[dict[str, Any]], out: Path)
     fig.savefig(out / "training_curves.png", dpi=150)
     plt.close(fig)
 
-    fig, axis = plt.subplots(figsize=(8, 4), constrained_layout=True)
-    available = [item for item in profile if item.get("difficulty") in {"easy", "medium", "hard"} and isinstance(item.get("p"), (int, float))]
-    for difficulty in ("easy", "medium", "hard"):
-        values = [float(item["p"]) for item in available if item["difficulty"] == difficulty]
-        if values:
-            axis.hist(values, bins=[i / 10 for i in range(11)], alpha=0.45, label=f"{difficulty} (n={len(values)})")
-    axis.set(xlabel="Empirical pass rate", ylabel="Training questions", title="E1 pass-rate distribution by difficulty", xlim=(0, 1))
-    if axis.patches:
-        axis.legend()
-    else:
-        axis.text(.5, .5, "Profile or difficulty labels unavailable", ha="center", va="center", transform=axis.transAxes)
+    panels = profiles or {"E1": []}
+    fig, axes = plt.subplots(1, len(panels), figsize=(6 * len(panels), 4), sharey=True, squeeze=False, constrained_layout=True)
+    for axis, (label, rows) in zip(axes[0], panels.items()):
+        title = {"e1_profile_pretrained": "Frozen base", "e1_sft_profile": "Selected SFT adapter"}.get(label, label)
+        for difficulty in ("easy", "medium", "hard"):
+            values = [float(item["p"]) for item in rows if item.get("difficulty") == difficulty]
+            if values:
+                axis.hist(values, bins=[i / 16 - 1 / 32 for i in range(18)], histtype="step",
+                          linewidth=2, label=f"{difficulty} (n={len(values)})")
+        axis.set(xlabel="Empirical pass rate", title=title, xlim=(-0.04, 1.04))
+        if axis.patches:
+            axis.legend()
+    axes[0, 0].set_ylabel("Training questions")
     fig.savefig(out / "e1_histogram.png", dpi=150)
     plt.close(fig)
 
@@ -340,7 +345,7 @@ def build_report(run_root: str | Path, output_dir: str | Path, slurm_file: str |
         return [entry for entry in slurm if "." not in (entry["job_id"] or "")
                 and _name_key(entry["job_name"] or "") == _name_key(name)]
 
-    profile, profile_note = _load_profile(root)
+    profiles, profile_note = _load_profiles(root)
     report_runs = []
     score_rows = []
     examples = []
@@ -423,7 +428,13 @@ def build_report(run_root: str | Path, output_dir: str | Path, slurm_file: str |
         "checkpoint_selection": selection,
         "comparison": comparison,
         "slurm_accounting": slurm,
-        "profile_rows": len(profile),
+        "profile_rows": sum(len(rows) for rows in profiles.values()),
+        "profiles": {label: {
+            difficulty: {"count": len(group), "mean_p": sum(r["p"] for r in group) / len(group),
+                         "zero": sum(r["p"] == 0 for r in group), "perfect": sum(r["p"] == 1 for r in group)}
+            for difficulty in ("all", "easy", "medium", "hard")
+            if (group := [r for r in rows if difficulty == "all" or r.get("difficulty") == difficulty])
+        } for label, rows in profiles.items()},
         "profile_note": profile_note,
     }
     (out / "report.json").write_text(json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
@@ -437,7 +448,7 @@ def build_report(run_root: str | Path, output_dir: str | Path, slurm_file: str |
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
         writer.writerows(examples)
-    _plots(all_runs, profile, out)
+    _plots(all_runs, profiles, out)
 
     lines = ["# P0 results", "", f"All scores use the same {EXPECTED_VALIDATION_ROWS} validation IDs.",
              "", "| Model | Checkpoint | All | Easy | Medium | Hard | Trainable params | GPU | Stage seconds | Peak GiB | Stage GPU-hours | Selected eval GPU-hours |",
