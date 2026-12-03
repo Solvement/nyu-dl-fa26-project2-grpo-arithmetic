@@ -89,3 +89,11 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Choice.** The setup script installs published wheels with the project pins in the same dependency solve. It uses the v0 engine for TRL's driver-worker weight synchronization.
 - **Reasons.** A Linux x86-64 Python 3.11 dependency solve retained torch 2.6.0, vLLM 0.8.5, xformers 0.0.29.post2, TRL 0.18.1 and Transformers 4.52.4. A local Slurm stand-in expanded the P0 commands, and a real laptop run and CPU suite verified the HF path.
 - **Rejected or deferred.** Building GPU kernels from source is unnecessary for these published packages. Only the small smoke evidence directory is tracked, so a fresh checkout can regenerate figures while keeping local checkpoints private.
+
+## C12 · 2026-12-03 · Read-only cluster path verification
+
+- **Background.** The owner supplied an authenticated OOD tab after publication. A missing image or overlay template would block setup.
+- **Options.** Rely on the inherited runbook or verify the named files in the existing Files app.
+- **Choice.** Inspect only the directory listings and the unsubmitted Code Server form. Return to the signed-in dashboard.
+- **Reasons.** Files showed the default image at `/share/apps/images/cuda12.6.2-cudnn9.5.0-devel-ubuntu24.04.1.sif`, the template at `/share/apps/overlay-fs-ext3/overlay-25GB-500K.ext3.gz`, and a scratch shortcut following `/scratch/$USER`. The same template directory listed `overlay-15GB-500K.ext3.gz` and `overlay-50G-10M.ext3.gz`.
+- **Rejected or deferred.** The form exposes a free-text partition field. Partition availability, allocation and runtime validation still require a later cluster check. No session or job was launched.

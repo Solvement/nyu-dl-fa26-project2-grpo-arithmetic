@@ -35,6 +35,8 @@ The directory contains the resolved configs, complete step histories and validat
 
 The cluster scripts passed Bash syntax checks and their P0 submission commands were dry-run with a local stand-in for Slurm. The pinned Python stack resolved for Linux x86-64 and Python 3.11. Cluster execution, real vLLM parity, full P0 results and a Kaggle score remain pending.
 
+An anonymous fresh checkout passed the same 40 CPU tests in 9.75 seconds. All three notebook code cells executed using the published smoke evidence. A separate one-step laptop check of the starter GRPO config loaded 540,672 trainable parameters and completed in 9.19 seconds. The existing OOD Files view confirmed the default CUDA image and overlay template. The [decision log](../../docs/implementation-codex.md) records the observed paths.
+
 ## Repository map
 
 ```text
