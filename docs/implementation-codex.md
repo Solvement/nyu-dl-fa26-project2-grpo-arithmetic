@@ -307,3 +307,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** All three initial histories end at step 195. A Trainer checkpoint retains the optimizer and global Python RNG. It omits the private Bernoulli reward RNG and does not establish continuity of vLLM sampling.
 - **Choice and reasons.** Rerun all three arms to a verified 200 optimizer steps in a separate directory, using the original one-epoch SFT adapter, original post-SFT profile, seed and reward configurations. Evaluate each new trajectory at all four checkpoints. Keep the original results and account for both attempts.
 - **Rejected.** Resuming from step 150 would create branches with different random states. Counting the step-195 adapter as step 200 would mislabel it. A fresh six-hour zero-GPU JupyterLab session was launched from the standard OOD form, and its dashboard Connect button opened JupyterLab successfully.
+
+## C48 · 2026-12-03 · Match sampler length to complete prompt groups
+
+- **Background and options.** In TRL 0.18.1 the sampler counts all 506 curriculum entries in its length but iterates only complete 32-prompt groups. The 480 entries used per epoch yield 15 optimizer updates. Transformers allocated 13 epochs using the overstated length, ending at 195 updates.
+- **Choice and reasons.** Preserve TRL's sampling iterator, shuffling and training settings. Override its reported length to count complete groups, and fail the stage if its actual optimizer step or scheduled final checkpoint is missing. The planner now allows 14 epochs to reach exactly 200 steps. A CPU test compares reported and actual iterator lengths on the original 506-entry shape.
+- **Rejected.** Adding examples or padding the curriculum would change the sampling distribution. Raising the configured maximum above 200 would change scheduling and would still need a separate stopping condition.

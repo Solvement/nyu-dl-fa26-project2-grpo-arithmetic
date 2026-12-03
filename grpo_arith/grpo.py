@@ -18,12 +18,34 @@ def validate_grpo_batch(batch_size: int, grad_accum: int, num_generations: int) 
     return effective
 
 
+def _accurate_repeat_sampler_class(base_sampler):
+    """Match RepeatSampler.__len__ to its iterator, which drops partial groups."""
+
+    class AccurateRepeatSampler(base_sampler):
+        def __len__(self):
+            complete_samples = (self.num_samples // self.batch_size) * self.batch_size
+            return complete_samples * self.mini_repeat_count * self.repeat_count
+
+    return AccurateRepeatSampler
+
+
+def _assert_training_completed(trainer, steps: int, output: Path, save_steps: int) -> None:
+    actual_steps = int(trainer.state.global_step)
+    if steps > 0 and actual_steps != steps:
+        raise RuntimeError(f"GRPO stopped at optimizer step {actual_steps}; expected {steps}.")
+    if steps > 0 and save_steps > 0 and steps % save_steps == 0:
+        checkpoint = output / "trainer" / f"checkpoint-{steps}"
+        if not checkpoint.is_dir():
+            raise RuntimeError(f"GRPO reached step {steps}, but expected checkpoint is missing: {checkpoint}")
+
+
 def run(cfg: dict, recorder):
     """Run GRPO from base or resume only a compatible SFT adapter."""
     from datasets import Dataset
     from peft import PeftModel
     from transformers import set_seed
     from trl import GRPOConfig, GRPOTrainer
+    from trl.trainer.grpo_trainer import RepeatSampler
     from grpo_arith.data import training_rows
     from grpo_arith.rewards import make_reward, messages
 
@@ -70,9 +92,26 @@ def run(cfg: dict, recorder):
         save_steps=int(cfg.get("save_steps", 500) or 500),
         report_to="none", remove_unused_columns=False, seed=seed,
     )
-    trainer = GRPOTrainer(model=model, args=args, processing_class=tokenizer,
-                          reward_funcs=reward_fn, train_dataset=ds)
+    accurate_sampler = _accurate_repeat_sampler_class(RepeatSampler)
+
+    class StepAccurateGRPOTrainer(GRPOTrainer):
+        def _get_train_sampler(self, dataset=None):
+            if dataset is None:
+                dataset = self.train_dataset
+            return accurate_sampler(
+                data_source=dataset,
+                mini_repeat_count=self.num_generations,
+                batch_size=self.args.generation_batch_size // self.num_generations,
+                repeat_count=self.num_iterations * self.args.steps_per_generation,
+                shuffle=self.shuffle_dataset,
+                seed=self.args.seed,
+            )
+
+    trainer = StepAccurateGRPOTrainer(model=model, args=args, processing_class=tokenizer,
+                                     reward_funcs=reward_fn, train_dataset=ds)
     trainer.train()
+    _assert_training_completed(trainer, int(cfg.get("steps", -1) or -1), output,
+                               int(cfg.get("save_steps", 0) or 0))
     adapter_dir = output / "adapter"
     trainer.save_model(str(adapter_dir))
     tokenizer.save_pretrained(adapter_dir)
