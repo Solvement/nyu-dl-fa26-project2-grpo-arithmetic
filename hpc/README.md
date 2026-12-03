@@ -4,7 +4,7 @@ This runbook keeps the project workflow reproducible without embedding a persona
 
 ## Cluster workflow
 
-Open [NYU Burst Open OnDemand](https://ood.burst.hpc.nyu.edu/) (NYU VPN off campus and Duo may be required). Use its Code Server or Jupyter app on the CPU-only `n2c48m24` partition with zero GPUs for file transfer, package/model setup, and editing; the standalone “Open in Terminal” app disconnects. Submit training through Slurm on a GPU partition. Burst cluster GPU partitions shut down idle allocations, so do not do lengthy setup in a GPU session. Mount the ext3 overlay read-write only during CPU setup and read-only in GPU jobs.
+Launch Jupyter Notebook on CPU partition `n2c48m24` with zero GPUs. From its file browser, choose **New → Terminal**. This terminal exposes the cluster's `sbatch` and `singularity` commands. Code Server can edit the same scratch files but its application container lacks those commands. Use the Jupyter terminal to prepare the overlay, cache the model and submit GPU jobs. Mount the overlay read-write for CPU setup and read-only for training. [NYU Burst Open OnDemand](https://ood.burst.hpc.nyu.edu/)
 
 Useful cluster operations retained from the original runbook:
 

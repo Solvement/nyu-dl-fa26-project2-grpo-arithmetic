@@ -145,3 +145,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** The two OOD apps expose different terminals. Both CPU allocations can read the same scratch checkout and model cache.
 - **Choice and reasons.** Use the Jupyter terminal on `n2c48m24`. It resolves `/opt/slurm/bin/sbatch`, `/opt/slurm/bin/squeue`, and `/usr/bin/singularity`. Resume the pinned bootstrap there against the existing overlay.
 - **Rejected.** Installing a separate Slurm client inside Code Server would add configuration work. The site-provided Jupyter terminal already supplies these tools.
+
+## C21 · 2026-12-03 · Gate the smoke allocation on successful CPU setup
+
+- **Background and options.** The CPU bootstrap installs several large CUDA wheels. Launching the smoke during installation could mount an incomplete environment or leave an A100 idle.
+- **Choice and reasons.** Submit once from Jupyter after the bootstrap exits successfully, with its Slurm receipt on scratch. Release the auxiliary Code Server CPU allocation after verifying the shared files from Jupyter.
+- **Deferred.** P0 rollout submissions wait for measured smoke and parity results.
