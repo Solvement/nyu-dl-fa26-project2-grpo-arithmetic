@@ -115,3 +115,27 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** The owner's log was intentionally left untracked in Task A. The owner has now requested publication as supplied.
 - **Choice and reasons.** Stage the existing file directly and verify its committed contents against the working copy. This preserves the owner's original decisions and their history.
 - **Rejected.** No editorial changes or reformatting are needed.
+
+## C16 · 2026-12-03 · Prepare the model on the allocated CPU node
+
+- **Background and options.** The authenticated Code Server session has a zero-GPU allocation on `n2c48m24`. Its terminal runs inside the application container. The target CUDA image and overlay template are visible, but the terminal has no usable Singularity launcher or Slurm client.
+- **Choice and reasons.** Clone in a fresh scratch directory, retain the decompressed overlay, and download the official model to the shared scratch cache using an isolated CPU-side Hub client. The CPU bootstrap exited at its explicit `singularity not found` check. Installation in the overlay and batch submission require the site's supported host shell.
+- **Deferred.** GPU jobs wait for a working overlay. The standalone OOD terminal is outside the owner's requested workflow.
+
+## C17 · 2026-12-03 · Matched smoke and validation-stage comparisons
+
+- **Background and options.** Generation throughput and greedy inference parity need comparable measurements before choosing the rollout backend. The main arm and controls also need the same initial adapter and dataset.
+- **Choice and reasons.** Use one allocation for the smoke, separate processes for each engine, five optimizer steps from the same SFT adapter and 50 paired validation predictions. Select the SFT warm start on all 300 validation rows, run the same profile and seed for the three GRPO reward arms, and evaluate steps 50, 100, 150 and 200. Ties go to the earliest checkpoint.
+- **Rejected or deferred.** No reranking of completions or test-set selection. Use measured Slurm allocations for GPU-hours and keep scheduler steps separate from allocation totals.
+
+## C18 · 2026-12-03 · Try the documented CPU Jupyter environment
+
+- **Background and options.** Code Server could reach the public Hub and shared scratch. Its bootstrap stopped before package installation. The Jupyter launch form documents invoking Singularity from a kernel wrapper.
+- **Choice and reasons.** Request a zero-GPU Jupyter session on the same partition and course account to check its terminal. Reuse the model already prefetched at revision `7ae557604adf67be50417f59c2c2f167def9a775`, with a 988,097,824-byte weights file.
+- **Deferred.** A second model download and a GPU-based environment build would duplicate work or consume GPU time.
+
+## C19 · 2026-12-03 · Preserve generation stop reasons for error review
+
+- **Background and options.** An incomplete final line can result from an early model stop or the 128-token limit. Decoded text alone does not establish which one occurred.
+- **Choice and reasons.** Store the backend's stop reason in each prediction trace. For Hugging Face use the generated token suffix, EOS IDs and actual limit. For vLLM record the completion's reported stop reason. Use these data for offline error review.
+- **Rejected.** Estimating the token count from characters could mislabel a format error as truncation.

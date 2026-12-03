@@ -173,6 +173,7 @@ def generate_completions(
     backend: str,
     max_tokens: int,
     sampled: bool = False,
+    finish_reasons: list[str] | None = None,
 ) -> list[str]:
     """Generate one completion per prompt with the stage's fixed protocol."""
     max_tokens = validate_max_tokens(max_tokens)
@@ -187,6 +188,8 @@ def generate_completions(
                            repetition_penalty=GREEDY_REPETITION_PENALTY, stop_token_ids=QWEN_EOS_IDS),
             use_tqdm=False,
         )
+        if finish_reasons is not None:
+            finish_reasons.extend(item.outputs[0].finish_reason for item in outputs)
         return [item.outputs[0].text for item in outputs]
     if backend != "hf":
         raise ValueError("backend must be 'hf' or 'vllm'")
@@ -214,7 +217,11 @@ def generate_completions(
     with torch.inference_mode():
         generated = engine.generate(**inputs, **generate_args)
     width = inputs["input_ids"].shape[1]
-    return tokenizer.batch_decode(generated[:, width:], skip_special_tokens=True)
+    completions = generated[:, width:]
+    if finish_reasons is not None:
+        for ids in completions.tolist():
+            finish_reasons.append("length" if len(ids) == max_tokens and not any(token in QWEN_EOS_IDS for token in ids) else "stop")
+    return tokenizer.batch_decode(completions, skip_special_tokens=True)
 
 
 def cleanup_inference(metadata: dict[str, Any]) -> None:

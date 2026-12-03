@@ -50,7 +50,7 @@ class FakeVLLM:
     def generate(self, prompts, params, use_tqdm=False):
         self.prompts = prompts
         self.params = params
-        return [types.SimpleNamespace(outputs=[types.SimpleNamespace(text="FINAL: 5")]) for _ in prompts]
+        return [types.SimpleNamespace(outputs=[types.SimpleNamespace(text="FINAL: 5", finish_reason="stop")]) for _ in prompts]
 
 
 class Recorder:

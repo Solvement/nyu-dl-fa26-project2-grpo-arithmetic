@@ -49,16 +49,18 @@ def run(cfg: dict[str, Any], recorder: Any) -> list[dict[str, Any]]:
     for start in range(0, len(rows), batch_size):
         batch = rows[start:start + batch_size]
         prompts = format_prompts(tok, batch)
+        finish_reasons = []
         completions = generate_completions(
-            model, tok, prompts, backend=backend, max_tokens=max_tokens
+            model, tok, prompts, backend=backend, max_tokens=max_tokens, finish_reasons=finish_reasons
         )
-        for row, completion in zip(batch, completions, strict=True):
+        for row, completion, reason in zip(batch, completions, finish_reasons, strict=True):
             prediction = parse_answer(completion)
             predictions.append({"id": row["id"], "answer": prediction})
             trace: dict[str, Any] = {
                 "id": row["id"],
                 "expression": row.get("expression"),
                 "completion": completion,
+                "finish_reason": reason,
                 "prediction": prediction,
             }
             if "difficulty" in row:

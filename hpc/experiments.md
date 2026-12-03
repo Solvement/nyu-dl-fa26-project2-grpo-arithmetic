@@ -28,6 +28,23 @@ GPU-hours = allocated GPUs × elapsed wall time in hours.
 
 ## P0 submissions
 
+For Task B, run the matched smoke first and inspect its per-stage logs and `summary.json`. The P0 launcher uses full validation for SFT and GRPO checkpoint selection. Each launch gets its own run directory and Slurm job manifest.
+
+```bash
+export SCRATCH_DIR="${SCRATCH:-/scratch/$USER}"
+export PROJECT_DIR="$SCRATCH_DIR/project2-grpo-p0"
+cd "$PROJECT_DIR"
+sbatch --output="$SCRATCH_DIR/logs/%x-%j.out" --error="$SCRATCH_DIR/logs/%x-%j.err" hpc/scripts/smoke.sbatch
+# After the smoke, select the working training backend, vllm or hf.
+P0_BACKEND=vllm bash hpc/scripts/submit_p0.sh --run
+# Use the unique RUN_DIR printed by the launcher for Slurm accounting.
+sacct -P -j "$(awk -F '\t' 'NR>1{print $2}' "$RUN_DIR/manifest.tsv" | paste -sd,)" \
+  --format=JobID,JobName%96,State,Elapsed,AllocTRES%256,MaxRSS > "$RUN_DIR/sacct.txt"
+python -m grpo_arith.p0_report "$RUN_DIR" "$RUN_DIR/report" --slurm "$RUN_DIR/sacct.txt"
+```
+
+The commands below reproduce individual stages with the originally planned one-epoch SFT warm start.
+
 Run the [overlay setup](README.md) on a zero-GPU CPU node first. From that CPU session, submit the following Bash commands. Each job uses one A100 by default. Set `PARTITION=g2-standard-12` for one L4. All outputs, input adapters, and profile references below resolve under the same scratch checkout.
 
 ```bash
