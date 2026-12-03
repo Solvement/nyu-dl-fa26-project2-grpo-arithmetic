@@ -199,3 +199,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** A daily slot and a verified 600-row test file were available. Eligible registered candidates were ordered by full-validation exact match.
 - **Choice and reasons.** Submit `hpc-smoke-55136-hf step 5 val 254/300 (84.67%)` using the verified plain-greedy output. The checkpoint scored 254/300 on validation.
 - **Deferred.** Candidates awaiting evaluation enter the queue after verification. The public score is recorded in the submission table and excluded from model selection.
+
+## C30 · 2026-12-03 · Repeat quota checks through the competition deadline
+
+- **Background and options.** The owner wants eligible candidates submitted on subsequent days. A live chat and the CPU allocation may both end before the deadline.
+- **Choice and reasons.** Use a finite hourly Windows schedule on the already authenticated PC. It processes only explicitly registered candidates, checks the live allowance, verifies each file, synchronizes scores, and publishes the submission table and decision log. The deadline is enforced again inside the uploader.
+- **Deferred.** A hosted workflow would need a copy of the owner's Kaggle credentials. New research directions remain with the owner.

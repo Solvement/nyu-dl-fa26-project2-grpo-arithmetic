@@ -152,6 +152,22 @@ def drain():
         write(path, item)
 
 
+def publish_records():
+    docs = ["docs/implementation-codex.md", "reports/kaggle_submissions.md"]
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=ROOT, text=True, capture_output=True, check=True).stdout.strip()
+    if git("branch", "--show-current") != "main":
+        return
+    changed = git("status", "--porcelain", "--", *docs)
+    if changed:
+        git("commit", "--only", "-m", "results: sync verified Kaggle submission records", "--", *docs)
+    # Retry a previously failed push only when all outstanding commits are
+    # restricted to the two published result records.
+    paths = set(git("diff", "--name-only", "origin/main..HEAD").splitlines())
+    if paths and paths <= set(docs):
+        git("push", "origin", "main")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
@@ -161,6 +177,7 @@ def main():
     candidate.add_argument("validation", type=Path)
     candidate.add_argument("test", type=Path)
     actions.add_parser("drain")
+    actions.add_parser("scheduled")
     actions.add_parser("sync")
     args = parser.parse_args()
     QUEUE.mkdir(parents=True, exist_ok=True)
@@ -179,6 +196,8 @@ def main():
                 return
             drain()
             sync()
+            if args.action == "scheduled":
+                publish_records()
 
 
 if __name__ == "__main__":
