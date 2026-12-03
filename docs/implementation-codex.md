@@ -211,3 +211,15 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** A daily slot and a verified 600-row test file were available. Eligible registered candidates were ordered by full-validation exact match.
 - **Choice and reasons.** Submit `local-task-a-grpo step 5 val 252/300 (84.00%)` using the verified plain-greedy output. The checkpoint scored 252/300 on validation.
 - **Deferred.** Candidates awaiting evaluation enter the queue after verification. The public score is recorded in the submission table and excluded from model selection.
+
+## C32 · 2026-12-03 · Restore monitoring from the authenticated dashboard
+
+- **Background and options.** Jupyter allocation 55124 stopped responding and its proxy reported a DNS failure. Reloading the OOD dashboard showed a signed-in account and a completed allocation.
+- **Choice and reasons.** Relaunch the same zero-GPU Jupyter application as 55228. Reuse the shared checkout, completed overlay, model cache, submission receipts and Slurm dependencies. The independent GPU jobs remain identifiable in the scratch manifest.
+- **Rejected.** Rebuilding the environment or submitting duplicate training jobs would consume resources before checking their original states.
+
+## C33 · 2026-12-03 · Attribute training and evaluation costs separately
+
+- **Background and options.** An arm may have several evaluation jobs and share an SFT warm start and profile with other arms.
+- **Choice and reasons.** Report each selected model with its own training stage, wall time, peak PyTorch allocation and Slurm GPU-hours. Show the selected checkpoint evaluation cost separately and preserve all other jobs in accounting. Restrict reward curves to the three matched GRPO arms.
+- **Rejected.** Adding the shared parent stages independently to every arm would overstate total compute.

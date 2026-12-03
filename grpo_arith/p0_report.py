@@ -261,7 +261,9 @@ def _plots(runs: list[dict[str, Any]], profile: list[dict[str, Any]], out: Path)
     import matplotlib.pyplot as plt
 
     fig, axes = plt.subplots(len(CURVE_METRICS), 1, figsize=(9, 2.5 * len(CURVE_METRICS)), squeeze=False, constrained_layout=True)
-    for run in runs:
+    compared = [r for r in runs if r["config"].get("stage") == "grpo" and
+                r["name"].split("/")[-1] in {"e3_grpo", "e4a_format", "e4b_random"}]
+    for run in compared:
         history = run["history"]
         if not isinstance(history, list):
             continue
@@ -393,12 +395,33 @@ def build_report(run_root: str | Path, output_dir: str | Path, slurm_file: str |
         })
 
     selection = _checkpoint_selection(runs, scores)
+    evaluated = {item["run"]: item for item in report_runs}
+    resource = {item["run"]: item for item in experiments}
+    arms = [("Frozen base", "e0_base", "e0_base"), ("Starter GRPO", "e0_starter", "e0_starter_val"),
+            ("SFT 1 epoch", "e2_sft", "e2_sft_val"), ("SFT 2 epochs", "e2_sft2", "e2_sft2_val")]
+    for key, label, train in (("e3", "E3 exact", "e3_grpo"), ("e4a", "E4a format", "e4a_format"),
+                              ("e4b", "E4b random", "e4b_random")):
+        if key in selection:
+            arms.append((label, train, selection[key]["selected"]["run"]))
+    comparison = []
+    for label, train_name, eval_name in arms:
+        if train_name not in resource or eval_name not in evaluated:
+            continue
+        train, evaluation = resource[train_name], evaluated[eval_name]
+        comparison.append({"arm": label, "stage": train_name, "evaluation": eval_name,
+                           "checkpoint": evaluation["checkpoint"], "scores": evaluation["scores"],
+                           "parameters": train["parameters"].get("trainable_parameters"),
+                           "gpu": train["gpu"], "wall_seconds": train["wall_seconds"],
+                           "peak_allocated_gib": train["peak_allocated_gib"],
+                           "stage_gpu_hours": train["slurm_gpu_hours"],
+                           "selected_eval_gpu_hours": evaluation["slurm_gpu_hours"] if train_name != eval_name else 0})
     data = {
         "validation_count": EXPECTED_VALIDATION_ROWS,
         "validation_ids": sorted(first_ids),
         "runs": report_runs,
         "experiments": experiments,
         "checkpoint_selection": selection,
+        "comparison": comparison,
         "slurm_accounting": slurm,
         "profile_rows": len(profile),
         "profile_note": profile_note,
@@ -416,7 +439,19 @@ def build_report(run_root: str | Path, output_dir: str | Path, slurm_file: str |
         writer.writerows(examples)
     _plots(all_runs, profile, out)
 
-    lines = ["# P0 results", "", f"Validation cohort: {EXPECTED_VALIDATION_ROWS} shared IDs.", "", "| Run | All | Easy | Medium | Hard | GPU | Peak allocated GiB | Wall hours | Slurm GPU hours |", "|---|---:|---:|---:|---:|---|---:|---:|---:|"]
+    lines = ["# P0 results", "", f"All scores use the same {EXPECTED_VALIDATION_ROWS} validation IDs.",
+             "", "| Model | Checkpoint | All | Easy | Medium | Hard | Trainable params | GPU | Stage seconds | Peak GiB | Stage GPU-hours | Selected eval GPU-hours |",
+             "|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|"]
+    for row in comparison:
+        metrics = [f"{row['scores'][d]['accuracy']:.1%}" for d in ("all", "easy", "medium", "hard")]
+        def fmt(value, digits):
+            return f"{value:.{digits}f}" if value is not None else "pending"
+        cells = [row["arm"], str(row["checkpoint"] or "final"), *metrics, str(row["parameters"]), str(row["gpu"]),
+                 fmt(row["wall_seconds"], 1), fmt(row["peak_allocated_gib"], 2), fmt(row["stage_gpu_hours"], 4),
+                 fmt(row["selected_eval_gpu_hours"], 4)]
+        lines.append("| " + " | ".join(cells) + " |")
+    lines += ["", "The frozen-base stage is inference. Each trained arm reports its own training job and the selected checkpoint's evaluation separately. Shared profiling, warm starts and other checkpoint evaluations are listed individually in the accounting records.",
+              "", "## All checkpoint evaluations", "", "| Run | All | Easy | Medium | Hard | GPU | Peak allocated GiB | Wall hours | Slurm GPU hours |", "|---|---:|---:|---:|---:|---|---:|---:|---:|"]
     for item in report_runs:
         sc = item["scores"]
         cells = [f"{sc[d]['accuracy']:.3f}" if sc[d]["accuracy"] is not None else "n/a" for d in ("all", "easy", "medium", "hard")]
