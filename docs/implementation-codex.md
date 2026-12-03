@@ -223,3 +223,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** An arm may have several evaluation jobs and share an SFT warm start and profile with other arms.
 - **Choice and reasons.** Report each selected model with its own training stage, wall time, peak PyTorch allocation and Slurm GPU-hours. Show the selected checkpoint evaluation cost separately and preserve all other jobs in accounting. Restrict reward curves to the three matched GRPO arms.
 - **Rejected.** Adding the shared parent stages independently to every arm would overstate total compute.
+
+## C34 · 2026-12-03 · Select the one-epoch SFT parent on all validation rows
+
+- **Background and options.** The independent one- and two-epoch fits both completed on A100. The fixed HF decoder scored 297/300 and 294/300 respectively.
+- **Choice and reasons.** Use the one-epoch adapter for post-SFT profiling and all three GRPO arms. Its validation breakdown was 100/100 easy, 100/100 medium and 97/100 hard. Two epochs scored 99, 98 and 97 in the same strata.
+- **Rejected.** The lower-scoring second epoch and training loss did not determine the warm start. The Kaggle queue requires GRPO training, so these SFT-only models serve as controls.
