@@ -301,3 +301,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** Slurm completed the three GRPO training jobs, but the step-200 evaluator could not find its adapter. The E3 trainer directory contains checkpoints 50, 100 and 150. E3 history records a final optimizer step of 195.
 - **Choice and reasons.** Keep the completed evaluations, diagnose the pinned trainer's step accounting, and recover a genuine step 200 using the saved training state where possible. Preserve the requested seed, curriculum, optimizer and reward settings. Score a checkpoint under its actual optimizer step.
 - **Rejected.** Presenting the saved step-195 policy as step 200 would hide a difference in training exposure. Repeating successful earlier evaluations would consume additional GPU time.
+
+## C47 · 2026-12-03 · Rerun the matched reward comparison from SFT (revises C46)
+
+- **Background and options.** All three initial histories end at step 195. A Trainer checkpoint retains the optimizer and global Python RNG. It omits the private Bernoulli reward RNG and does not establish continuity of vLLM sampling.
+- **Choice and reasons.** Rerun all three arms to a verified 200 optimizer steps in a separate directory, using the original one-epoch SFT adapter, original post-SFT profile, seed and reward configurations. Evaluate each new trajectory at all four checkpoints. Keep the original results and account for both attempts.
+- **Rejected.** Resuming from step 150 would create branches with different random states. Counting the step-195 adapter as step 200 would mislabel it. A fresh six-hour zero-GPU JupyterLab session was launched from the standard OOD form, and its dashboard Connect button opened JupyterLab successfully.
