@@ -277,3 +277,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** OOD still shows a signed-in account and running Jupyter job 55347, but its Connect action opened a Jupyter Server password form. The active-jobs dashboard remains available, and the P0 Slurm dependencies were already submitted.
 - **Choice and reasons.** Ask the coordinator for an owner-connected native terminal before issuing further shell submissions. Retain the existing job IDs and candidate files. Four Kaggle entries have scored.
 - **Rejected.** Retrieving application credentials or typing a password is outside the task's authentication instructions.
+
+## C43 · 2026-12-03 · Disable automatic Kaggle uploads (reverses C23, C30, C37 and C39's fifth-slot plan)
+
+- **Background and options.** The coordinator clarified that each exact CSV requires separate approval. Four earlier uploads are recorded in the submission ledger. The fifth slot is unused.
+- **Choice and reasons.** Disable the Windows task, check for running upload processes and remove the submission and scheduling commands from the local candidate tool. Continue P0 and present validation scores by difficulty, the candidate CSV and its digest for review.
+- **Rejected.** The earlier daily-slot handoff no longer governs submissions. The retained candidate records are for the coordinator's decision.
