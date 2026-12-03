@@ -1,0 +1,29 @@
+{
+  "accuracy": {
+    "all": 0.5333333333333333,
+    "easy": 0.1111111111111111,
+    "medium": 0.5833333333333334,
+    "hard": 0.8888888888888888
+  },
+  "subset_counts": {
+    "all": 30,
+    "easy": 9,
+    "medium": 12,
+    "hard": 9
+  },
+  "strict_parse_rate": 1.0,
+  "predictions": 30,
+  "adapter_parameters": 964608,
+  "active_trainable_parameters": 0,
+  "frozen_parameters": 494997376,
+  "backend": "hf",
+  "stage": "predict",
+  "seed": 42,
+  "config_hash": "d8d8cf98f7ccb2cf4a2dc812a380abd15bc737a2783aa06347a0a1277d5d18d8",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "torch": "2.7.1+cu128",
+  "cuda": "12.8",
+  "seconds": 30.34299999999712,
+  "peak_allocated_gib": 0.9641766548156738,
+  "trainable_parameters": 964608
+}

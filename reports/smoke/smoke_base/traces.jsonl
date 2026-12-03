@@ -1,0 +1,30 @@
+{"id": "validation_0000", "expression": "69 - 41", "completion": "FINAL: 28", "prediction": 28, "difficulty": "easy", "gold": 28, "correct": true}
+{"id": "validation_0001", "expression": "17 * 9", "completion": "FINAL: 153", "prediction": 153, "difficulty": "medium", "gold": 153, "correct": true}
+{"id": "validation_0002", "expression": "79 - 78", "completion": "FINAL: 1", "prediction": 1, "difficulty": "easy", "gold": 1, "correct": true}
+{"id": "validation_0003", "expression": "66 * 78 - 26", "completion": "FINAL: 502", "prediction": 502, "difficulty": "hard", "gold": 5122, "correct": false}
+{"id": "validation_0004", "expression": "50 + 8 * 9", "completion": "FINAL: 63", "prediction": 63, "difficulty": "medium", "gold": 122, "correct": false}
+{"id": "validation_0005", "expression": "31 + 89", "completion": "FINAL: 120", "prediction": 120, "difficulty": "easy", "gold": 120, "correct": true}
+{"id": "validation_0006", "expression": "(75 - 23) * 7", "completion": "FINAL: 105", "prediction": 105, "difficulty": "hard", "gold": 364, "correct": false}
+{"id": "validation_0007", "expression": "25 + 47", "completion": "FINAL: 72", "prediction": 72, "difficulty": "easy", "gold": 72, "correct": true}
+{"id": "validation_0008", "expression": "22 + 45", "completion": "FINAL: 67", "prediction": 67, "difficulty": "easy", "gold": 67, "correct": true}
+{"id": "validation_0009", "expression": "39 * 64 - 29", "completion": "FINAL: 258", "prediction": 258, "difficulty": "hard", "gold": 2467, "correct": false}
+{"id": "validation_0010", "expression": "42 * 7", "completion": "FINAL: 304", "prediction": 304, "difficulty": "medium", "gold": 294, "correct": false}
+{"id": "validation_0011", "expression": "86 + 5 * 7", "completion": "FINAL: 91", "prediction": 91, "difficulty": "medium", "gold": 121, "correct": false}
+{"id": "validation_0012", "expression": "24 * 3", "completion": "FINAL: 72", "prediction": 72, "difficulty": "medium", "gold": 72, "correct": true}
+{"id": "validation_0013", "expression": "49 + 2 * 4", "completion": "FINAL: 51", "prediction": 51, "difficulty": "medium", "gold": 57, "correct": false}
+{"id": "validation_0014", "expression": "(99 - 42) * 8", "completion": "FINAL: 100", "prediction": 100, "difficulty": "hard", "gold": 456, "correct": false}
+{"id": "validation_0015", "expression": "45 * 2", "completion": "FINAL: 90", "prediction": 90, "difficulty": "medium", "gold": 90, "correct": true}
+{"id": "validation_0016", "expression": "15 * 8", "completion": "FINAL: 120", "prediction": 120, "difficulty": "medium", "gold": 120, "correct": true}
+{"id": "validation_0017", "expression": "46 + 83", "completion": "FINAL: 129", "prediction": 129, "difficulty": "easy", "gold": 129, "correct": true}
+{"id": "validation_0018", "expression": "(75 - 57) * 5", "completion": "FINAL: 100", "prediction": 100, "difficulty": "hard", "gold": 90, "correct": false}
+{"id": "validation_0019", "expression": "73 + 3 * 6", "completion": "FINAL: 81", "prediction": 81, "difficulty": "medium", "gold": 91, "correct": false}
+{"id": "validation_0020", "expression": "72 * 85 - 44", "completion": "FINAL: 6140", "prediction": 6140, "difficulty": "hard", "gold": 6076, "correct": false}
+{"id": "validation_0021", "expression": "(89 - 18) * 6", "completion": "FINAL: 304", "prediction": 304, "difficulty": "hard", "gold": 426, "correct": false}
+{"id": "validation_0022", "expression": "85 + 94", "completion": "FINAL: 179", "prediction": 179, "difficulty": "easy", "gold": 179, "correct": true}
+{"id": "validation_0023", "expression": "84 - 13", "completion": "FINAL: 61", "prediction": 61, "difficulty": "easy", "gold": 71, "correct": false}
+{"id": "validation_0024", "expression": "(65 - 19) * 9", "completion": "FINAL: 308", "prediction": 308, "difficulty": "hard", "gold": 414, "correct": false}
+{"id": "validation_0025", "expression": "22 + 5 * 6", "completion": "FINAL: 30", "prediction": 30, "difficulty": "medium", "gold": 52, "correct": false}
+{"id": "validation_0026", "expression": "39 + 65", "completion": "FINAL: 104", "prediction": 104, "difficulty": "easy", "gold": 104, "correct": true}
+{"id": "validation_0027", "expression": "(65 - 33) * 5", "completion": "FINAL: 100", "prediction": 100, "difficulty": "hard", "gold": 160, "correct": false}
+{"id": "validation_0028", "expression": "92 * 3", "completion": "FINAL: 276", "prediction": 276, "difficulty": "medium", "gold": 276, "correct": true}
+{"id": "validation_0029", "expression": "75 + 3 * 5", "completion": "FINAL: 80", "prediction": 80, "difficulty": "medium", "gold": 90, "correct": false}

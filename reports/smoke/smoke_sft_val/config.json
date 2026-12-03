@@ -1,0 +1,11 @@
+{
+  "stage": "predict",
+  "seed": 42,
+  "data": "validation.csv",
+  "batch_size": 4,
+  "max_completion_length": 128,
+  "backend": "hf",
+  "limit": 30,
+  "output_dir": "runs/smoke_sft_val",
+  "adapter": "runs/smoke_sft/adapter"
+}

@@ -1,0 +1,13 @@
+{
+  "adapter": "runs\\smoke_grpo\\adapter",
+  "examples": 1800,
+  "stage": "grpo",
+  "seed": 42,
+  "config_hash": "877691daf72edffe64631388f0568e9ffafd3b74eb39434a8494e0b6d6993120",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "torch": "2.7.1+cu128",
+  "cuda": "12.8",
+  "seconds": 24.84400000000096,
+  "peak_allocated_gib": 1.2224030494689941,
+  "trainable_parameters": 964608
+}

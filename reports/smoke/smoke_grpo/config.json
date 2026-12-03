@@ -1,0 +1,45 @@
+{
+  "stage": "grpo",
+  "seed": 42,
+  "lora": {
+    "r": 2,
+    "alpha": 32,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "rank_pattern": {
+      "q_proj": 1,
+      "k_proj": 1,
+      "v_proj": 1,
+      "o_proj": 1
+    }
+  },
+  "epochs": 1,
+  "batch_size": 2,
+  "grad_accum": 1,
+  "lr": 1e-05,
+  "lr_scheduler_type": "constant_with_warmup",
+  "warmup_steps": 0,
+  "max_completion_length": 128,
+  "logging_steps": 1,
+  "adapter": "runs/smoke_sft/adapter",
+  "profile_path": null,
+  "steps": 5,
+  "num_generations": 2,
+  "temperature": 1,
+  "beta": 0,
+  "loss_type": "dr_grpo",
+  "scale_rewards": false,
+  "use_vllm": false,
+  "vllm_gpu_memory_utilization": 0.3,
+  "reward": "exact",
+  "process_weight": 0,
+  "save_steps": 0,
+  "output_dir": "runs/smoke_grpo"
+}

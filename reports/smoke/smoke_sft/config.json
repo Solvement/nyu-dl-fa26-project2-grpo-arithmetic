@@ -1,0 +1,33 @@
+{
+  "stage": "sft",
+  "seed": 42,
+  "lora": {
+    "r": 2,
+    "alpha": 32,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "rank_pattern": {
+      "q_proj": 1,
+      "k_proj": 1,
+      "v_proj": 1,
+      "o_proj": 1
+    }
+  },
+  "epochs": 1,
+  "batch_size": 2,
+  "grad_accum": 1,
+  "lr": 0.0001,
+  "lr_scheduler_type": "constant_with_warmup",
+  "warmup_steps": 0,
+  "max_completion_length": 128,
+  "logging_steps": 1,
+  "steps": 5,
+  "output_dir": "runs/smoke_sft"
+}

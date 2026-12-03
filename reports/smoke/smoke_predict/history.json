@@ -1,0 +1,23 @@
+[
+  {
+    "stage": "predict",
+    "accuracy": {
+      "all": 0.5333333333333333,
+      "easy": 0.1111111111111111,
+      "medium": 0.5833333333333334,
+      "hard": 0.8888888888888888
+    },
+    "subset_counts": {
+      "all": 30,
+      "easy": 9,
+      "medium": 12,
+      "hard": 9
+    },
+    "strict_parse_rate": 1.0,
+    "predictions": 30,
+    "adapter_parameters": 964608,
+    "active_trainable_parameters": 0,
+    "frozen_parameters": 494997376,
+    "backend": "hf"
+  }
+]

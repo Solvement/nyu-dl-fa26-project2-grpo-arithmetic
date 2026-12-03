@@ -1,0 +1,11 @@
+{
+  "stage": "predict",
+  "seed": 42,
+  "data": "validation.csv",
+  "batch_size": 4,
+  "max_completion_length": 128,
+  "backend": "hf",
+  "limit": 30,
+  "adapter": "runs/smoke_grpo/adapter",
+  "output_dir": "runs/smoke_predict"
+}

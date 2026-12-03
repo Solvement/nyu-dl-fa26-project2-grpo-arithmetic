@@ -1,0 +1,13 @@
+{
+  "examples": 1800,
+  "adapter": "runs\\smoke_sft\\adapter",
+  "stage": "sft",
+  "seed": 42,
+  "config_hash": "e3c48d2b74f5a3b225646519c7a198c44a567ad87fa262a37846bc5dd5ffaec5",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "torch": "2.7.1+cu128",
+  "cuda": "12.8",
+  "seconds": 10.093000000000757,
+  "peak_allocated_gib": 1.4353904724121094,
+  "trainable_parameters": 964608
+}

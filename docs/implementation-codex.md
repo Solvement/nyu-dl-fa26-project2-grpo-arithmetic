@@ -81,3 +81,11 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Choice.** Publish the code, supplied CSVs, research, sanitized HPC scripts, report notebook and small smoke outputs. Ignore the course PDF, environments, local run directories, and intermediate weights. Reserve final_adapter for a selected competition adapter.
 - **Reasons.** Compact metrics and traces let readers verify the reported subset scores without rerunning training. The fixed run layout supports regeneration of plots.
 - **Rejected or deferred.** The five-step local adapter is a pipeline check. Publishing it as a final competition model would misrepresent its role. Follows D06.
+
+## C11 · 2026-12-03 · Linux package resolution and smoke evidence
+
+- **Background.** The cluster and laptop use different CUDA wheels. C09 describes the CPU bootstrap as building wheels.
+- **Options.** Compile vLLM locally or install the published version-matched wheel stack.
+- **Choice.** The setup script installs published wheels with the project pins in the same dependency solve. It uses the v0 engine for TRL's driver-worker weight synchronization.
+- **Reasons.** A Linux x86-64 Python 3.11 dependency solve retained torch 2.6.0, vLLM 0.8.5, xformers 0.0.29.post2, TRL 0.18.1 and Transformers 4.52.4. A local Slurm stand-in expanded the P0 commands, and a real laptop run and CPU suite verified the HF path.
+- **Rejected or deferred.** Building GPU kernels from source is unnecessary for these published packages. Only the small smoke evidence directory is tracked, so a fresh checkout can regenerate figures while keeping local checkpoints private.
