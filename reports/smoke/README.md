@@ -34,3 +34,26 @@ Pytest ran with CUDA hidden and the model cache offline. It covered the starter 
 The directory contains the resolved configs, complete step histories and validation completions. Figures are reproducible with `python -m grpo_arith.plots --runs reports/smoke --output-dir runs/figures`. See the [validation table](figures/validation.csv), [validation plot](figures/validation.png) and [training curves](figures/training.png).
 
 The cluster scripts passed Bash syntax checks and their P0 submission commands were dry-run with a local stand-in for Slurm. The pinned Python stack resolved for Linux x86-64 and Python 3.11. Cluster execution, real vLLM parity, full P0 results and a Kaggle score remain pending.
+
+## Repository map
+
+```text
+README.md                         setup, rules and reproducible commands
+baseline.py, reward.py            original starter and fixed parser
+baseline_fall26.ipynb             original Colab notebook
+train.csv, validation.csv, test.csv, sample_submission.csv
+configs/                          P0 experiments and local smoke configs
+grpo_arith/
+  __main__.py, runtime.py         CLI, resolved configs and measurements
+  data.py, traces.py, rewards.py  train-only inputs and reward functions
+  model.py, sft.py, grpo.py       frozen Qwen base and LoRA training
+  inference.py, predict.py        shared generation and exact inference
+  profile.py, plots.py            train pass rates and report figures
+tests/                            CPU and meta-device verification
+hpc/                              Slurm runbook, P0 commands and scripts
+notebooks/results.ipynb           executable results notebook
+reports/smoke/                    measured smoke histories, CSVs and figures
+reports/, research_notes/         research design and supporting notes
+docs/implementation-codex.md      append-only implementation decisions
+requirements.txt, pytest.ini      runtime pins and test settings
+```
