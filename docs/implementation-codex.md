@@ -169,3 +169,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** The eight-question batch exhausted CUDA memory during the 300-row smoke-adapter validation on the 8 GB laptop. The incomplete run had no scored artifact.
 - **Choice and reasons.** Retry full local validation and test generation sequentially with four questions per batch, with retries of two and one only on CUDA OOM. Keep the fixed template, single greedy completion, token cap and parser. Record the effective batch size in each run configuration.
 - **Rejected.** Truncating responses or scoring a partial validation set would change the evaluation.
+
+## C25 · 2026-12-03 · Evaluate additional HPC candidates in a separate checkout
+
+- **Background and options.** The A100 smoke creates its own HF and colocated GRPO adapters. Its parity trial covers only 50 rows, while Kaggle candidates need comparable 300-row validation scores.
+- **Choice and reasons.** Use a separate scratch checkout for submission inference to preserve the running P0 code. Score each eligible adapter on the full validation set and generate its test artifact in the same allocation. Reuse an existing full validation evaluation when it belongs to that checkpoint.
+- **Rejected.** The parity sample and legacy penalty results do not establish full-validation rank. Transferring datasets or model weights is unnecessary for the Kaggle upload.
