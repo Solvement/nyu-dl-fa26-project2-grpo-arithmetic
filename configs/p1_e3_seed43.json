@@ -3,5 +3,7 @@
   "seed": 43,
   "steps": 50,
   "save_steps": 5,
+  "adapter": "runs/p0-20261203T213640Z-p0/e2_sft/adapter",
+  "profile_path": "runs/p0-20261203T213640Z-p0/e1_sft_profile/profile.json",
   "output_dir": "runs/p1_e3_seed43"
 }
