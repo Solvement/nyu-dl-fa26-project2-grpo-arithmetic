@@ -474,3 +474,8 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** The batch-size-1 full test run was intended to determine whether the one batch-sensitive mismatch could be fixed reproducibly across hardware.
 - **Result.** The full RTX 5060 batch-size-1 test completed in 3,149.56 seconds, parsed all 600 answers, and matched 596/600 answers in the A100-generated CSV. It fixed `test_0442`, retained differences on `test_0384` and `test_0592`, and introduced differences on `test_0123` and `test_0355`. Batch size 8 matched 597/600, so singleton batching lowers parity.
 - **Choice and reasons.** Keep the selected adapter and batch-8 inference path. Record both match counts in `final/README.md` and the report; do not claim a complete deterministic fix across GPUs.
+
+## C79 · 2026-12-04 · Report the available controlled q/v rank-8 results
+- **Background.** The coordinator requested a matched q/v rank-8 LoRA control and warned against retaining a forward reference if its evaluation was incomplete at report time.
+- **Result.** The one-epoch q/v SFT parent scored 294/300; exact-reward seed-43 step 25 scored 294/300 and step 50 scored 295/300. The step-10 validation output was not present; its Slurm job had been pending and no score is claimed.
+- **Choice and reasons.** Include the actual parent, step-25, and step-50 results with parameter counts and A100 training times, and state explicitly that step 10 was unavailable at report cutoff. Replace the stale “is underway” forward reference with these completed results.
