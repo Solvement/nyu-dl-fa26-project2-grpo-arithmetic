@@ -434,3 +434,13 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** The starter comparison differed from the main method in both LoRA placement/rank and the GRPO recipe, so it cannot attribute performance differences to adapter configuration. The owner asked for one low-cost controlled variation using the starter q/v rank-8 placement but the P1 one-epoch SFT and exact-reward GRPO schedule.
 - **Choice and reasons.** Add a one-epoch rank-8 q/v SFT config (540,672 trainable parameters) and seed-43 exact-reward GRPO with the same 50-step P1 recipe, shared training-only P0 curriculum profile, and evaluation checkpoints 10, 25 and 50. The shared profile keeps the GRPO curriculum fixed so LoRA placement is the controlled configuration change.
 - **Deferred.** SFT and GRPO accuracies, checkpoint changes, training elapsed times, and test CSV hashes will be recorded after the detached HPC jobs finish.
+
+## C71 · 2026-12-04 · Address the coordinator's report review
+- **Background and options.** Review found a stale pre-P1 conclusion, a compressed P0-only figure, ambiguous per-checkpoint training times, and insufficient discussion of configuration tradeoffs and lessons.
+- **Choice and reasons.** Reconcile the limitations conclusion with both rollout seeds; render one full-width figure with P0 and P1 curves; label seed-43 times as each 50-step run's total; add the requested lessons and representative medium and hard successes. Keep the report under the eight-page limit and put the course line, author, repository, and Kaggle identity on separate cover lines.
+- **Result.** The rebuilt PDF remains four pages. The figure is full width and its axis labels and legend are readable; notebook outputs now display that combined figure. The final LoRA table awaits the controlled q/v run.
+
+## C72 · 2026-12-04 · Launch the matched q/v rank-8 LoRA control
+- **Background and options.** The report review asks for a controlled test because the supplied starter changes LoRA placement and the GRPO recipe together. The q/v rank-8 run can isolate placement/rank while preserving the same one-epoch SFT warm start and seed-43 exact-reward GRPO recipe.
+- **Choice and reasons.** Submit detached A100 SFT and GRPO jobs followed by full validation and test inference for steps 10, 25, and 50. Keep the report provisional until these outputs are evaluated.
+- **Execution.** Slurm submitted SFT job 56106 and dependent GRPO job 56107 through the OOD Jupyter terminal; dependent SFT validation and six checkpoint inference jobs are queued by the same script. Training results, elapsed times, and exact prediction changes remain pending.

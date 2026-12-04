@@ -17,7 +17,7 @@ from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, Simpl
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "project_report.md"
 OUTPUT = ROOT / "project_report.pdf"
-PLOT = ROOT / "p0" / "training_curves.png"
+PLOT = ROOT / "training_curves.png"
 PAGE_W, PAGE_H = letter
 LEFT = RIGHT = 0.58 * inch
 TOP = 0.58 * inch
@@ -115,7 +115,7 @@ def build():
                 src = children[0].get("attrs", {}).get("url", "")
                 imgpath = (ROOT / src).resolve()
                 img = Image(str(imgpath))
-                img._restrictSize(WIDTH, 2.7 * inch)
+                img._restrictSize(WIDTH, 4.6 * inch)
                 story.extend([Spacer(1, 2), img, Spacer(1, 2)])
             else:
                 story.append(Paragraph(inline(children), styles["Bodyx"]))
