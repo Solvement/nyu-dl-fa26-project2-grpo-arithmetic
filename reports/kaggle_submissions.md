@@ -2,6 +2,8 @@
 
 The daily team limit is five. Candidate ordering uses full-validation exact match. Public scores are recorded after Kaggle scores each upload.
 
+Automatic uploads are disabled. Each additional submission requires coordinator approval of the exact CSV. The four entries below preceded that instruction.
+
 | UTC submission date | Submission message | Validation | Public score | Kaggle reference | CSV SHA-256 |
 | --- | --- | ---: | ---: | ---: | --- |
 | 2026-12-03 21:46:25 | hpc-smoke-55136-vllm step 5 val 258/300 (86.00%) | 258/300 | 0.87777 | 59319124 | `5ae1f730ece7fe50e8868a07f515a21bc5db75f754a26ce0e0346c36ea39a089` |

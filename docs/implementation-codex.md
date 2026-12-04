@@ -343,3 +343,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** All twelve A100 validation runs and ranking completed. Slurm held three private test jobs after failing to retrieve their user environment. Each had one restart, zero priority and no start time. An explicit release failed for each.
 - **Choice and reasons.** Preserve the nine completed private files. Submit only the three missing HF predictions serially inside one fresh A100 allocation (55630), keeping the same hardware, protocol and validated adapters. Replace the obsolete archive dependency with zero-GPU job 55631. The old held jobs consumed no recorded GPU-hours.
 - **Rejected.** Restarting training or validation would add no evidence. Changing inference hardware is deferred unless the fresh A100 allocation also fails.
+
+## C54 · 2026-12-03 · Close P0 with verified private candidates and a P1 proposal
+
+- **Background and options.** All three corrected histories record 200 optimizer steps. All twelve checkpoints have official validation scores and 600-row private files. The serial A100 job completed in 12 minutes 31 seconds. The seven candidates present in both training attempts have identical adapter and CSV digests.
+- **Choice and reasons.** Publish the seven-arm results, twelve validation and digest records, measured curves, all two failures of the strongest run and reconciled GPU-hours. Keep predictions and weights in the private workspace. Propose a second rollout seed and earlier checkpoints to resolve the one-question GRPO gain.
+- **Deferred.** The coordinator chooses P1 and approves any exact CSV individually. No matched candidate has been uploaded.

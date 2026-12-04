@@ -4,34 +4,78 @@ Set `SCRATCH` or `SCRATCH_DIR` to your own scratch path in the commands. This ru
 
 ## Budget summary
 
-| Item | Value | Notes |
-| --- | --- | --- |
-| GPU-hour allocation | `300.00` (18,000 minutes) | Account `cs_gy_6923-2026fa` |
-| Confirmed project GPU-hours | `0.6133` | Eleven completed GPU allocations through 22:07 UTC on December 3. |
-| Allocation less confirmed project usage | `299.3867` | Other account activity may affect the available balance. |
+One allocated GPU-hour is one allocated GPU multiplied by elapsed Slurm time. Stage timers and PyTorch peak allocations are reported separately. The account allocation is 300 GPU-hours; its current balance also depends on other account activity.
 
-GPU-hours = allocated GPUs × elapsed wall time in hours.
+| Recorded project GPU-hours | GPU jobs with recorded allocation | Allocation less recorded project hours |
+| ---: | ---: | ---: |
+| 9.2503 | 58 | 290.7497 |
 
 ## Experiment log
 
-| Run ID | Job ID | Partition | GPUs | Walltime | GPU-hours | Config / changes | Run path | Validation / notes | Next action |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `smoke` | 55136 | `c12m85-a100-1` | 1 | 00:03:42 | 0.0617 | 5 SFT, 5 HF GRPO, 5 vLLM GRPO, paired greedy eval | `runs/hpc_smoke/55136` | 46/50 exact texts and 46/50 parsed answers agreed | P0 uses colocated rollouts and HF validation |
-| `e0_base` | 55190 | A100 | 1 | 00:00:56 | 0.0156 | Frozen base | `e0_base` | 139/300 validation | Complete |
-| `e0_starter` | 55191 | A100 | 1 | 00:05:32 | 0.0922 | Starter GRPO, 150 steps | `e0_starter` | 540,672 parameters | Complete |
-| `e0_starter_val` | 55192 | A100 | 1 | 00:00:59 | 0.0164 | Starter validation | `e0_starter_val` | 138/300 | Complete |
-| `e1_profile_pretrained` | — | — | — | — | — | `e1_profile`, base policy | `runs/e1_profile_pretrained` | — | — |
-| `e1_sft_profile` | — | — | — | — | — | `e1_profile`, SFT adapter | `runs/e1_sft_profile` | — | — |
-| `e2_sft` | 55194 | A100 | 1 | 00:02:08 | 0.0356 | One epoch | `e2_sft` | 964,608 parameters | Complete |
-| `e2_sft2` | 55195 | A100 | 1 | 00:03:36 | 0.0600 | Two epochs | `e2_sft2` | 964,608 parameters | Complete |
-| `e2_sft_val` | 55196 | A100 | 1 | 00:02:37 | 0.0436 | One-epoch validation | `e2_sft_val` | 297/300 | Selected |
-| `e2_sft2_val` | 55197 | A100 | 1 | 00:02:29 | 0.0414 | Two-epoch validation | `e2_sft2_val` | 294/300 | Complete |
-| `k-smoke-hf` | 55186 | A100 | 1 | 00:06:46 | 0.1128 | Full validation + test | `hpc-smoke-55136-hf` | 254/300 | Submitted |
-| `k-smoke-vllm` | 55187 | A100 | 1 | 00:06:54 | 0.1150 | Full HF validation + test | `hpc-smoke-55136-vllm` | 258/300 | Submitted |
-| `k-p0-starter` | 55219 | A100 | 1 | 00:01:09 | 0.0192 | HF test, existing full validation | `p0-starter-55191` | 138/300 | Submitted |
-| `e3_grpo` | — | — | — | — | — | GRPO from SFT adapter | `runs/e3_grpo` | — | — |
-| `e4a_format` | — | — | — | — | — | Format-only control | `runs/e4a_format` | — | — |
-| `e4b_random` | — | — | — | — | — | Random-reward control | `runs/e4b_random` | — | — |
+Each row is a top-level Slurm allocation from the project manifests and candidate receipts. All listed GPU jobs requested one NVIDIA A100 on the c12m85-a100-1 partition. The first-pass GRPO jobs ended at 195 optimizer steps. First-pass validation failures are included in the compute total. CPU bookkeeping and jobs cancelled before a GPU was allocated contribute zero GPU-hours.
+
+| Job | Stage | State | Slurm elapsed | GPU-hours |
+| ---: | --- | --- | ---: | ---: |
+| 55136 | `grpo-smoke` | COMPLETED | 00:03:42 | 0.0617 |
+| 55186 | `k-smoke-hf` | COMPLETED | 00:06:46 | 0.1128 |
+| 55187 | `k-smoke-vllm` | COMPLETED | 00:06:54 | 0.1150 |
+| 55190 | `e0_base` | COMPLETED | 00:00:56 | 0.0156 |
+| 55191 | `e0_starter` | COMPLETED | 00:05:32 | 0.0922 |
+| 55192 | `e0_starter_val` | COMPLETED | 00:00:59 | 0.0164 |
+| 55193 | `e1_profile_pretrained` | COMPLETED | 01:00:07 | 1.0019 |
+| 55194 | `e2_sft` | COMPLETED | 00:02:08 | 0.0356 |
+| 55195 | `e2_sft2` | COMPLETED | 00:03:36 | 0.0600 |
+| 55196 | `e2_sft_val` | COMPLETED | 00:02:37 | 0.0436 |
+| 55197 | `e2_sft2_val` | COMPLETED | 00:02:29 | 0.0414 |
+| 55219 | `k-p0-starter` | COMPLETED | 00:01:09 | 0.0192 |
+| 55242 | `e1_sft_profile` | COMPLETED | 00:43:43 | 0.7286 |
+| 55243 | `e3_grpo` | COMPLETED | 00:46:42 | 0.7783 |
+| 55244 | `e4a_format` | COMPLETED | 00:46:45 | 0.7792 |
+| 55245 | `e4b_random` | COMPLETED | 00:48:19 | 0.8053 |
+| 55246 | `e3_grpo_val_checkpoint_50` | COMPLETED | 00:02:28 | 0.0411 |
+| 55247 | `e3_grpo_val_checkpoint_100` | COMPLETED | 00:02:30 | 0.0417 |
+| 55248 | `e3_grpo_val_checkpoint_150` | COMPLETED | 00:02:33 | 0.0425 |
+| 55249 | `e3_grpo_val_checkpoint_200` | FAILED | 00:00:21 | 0.0058 |
+| 55251 | `e4a_format_val_checkpoint_100` | COMPLETED | 00:02:30 | 0.0417 |
+| 55252 | `e4a_format_val_checkpoint_150` | COMPLETED | 00:02:29 | 0.0414 |
+| 55253 | `e4a_format_val_checkpoint_200` | FAILED | 00:00:21 | 0.0058 |
+| 55255 | `e4b_random_val_checkpoint_100` | COMPLETED | 00:02:36 | 0.0433 |
+| 55256 | `e4b_random_val_checkpoint_150` | COMPLETED | 00:02:26 | 0.0406 |
+| 55257 | `e4b_random_val_checkpoint_200` | FAILED | 00:00:26 | 0.0072 |
+| 55272 | `k-e3_grpo-50` | COMPLETED | 00:04:18 | 0.0717 |
+| 55273 | `k-e3_grpo-100` | COMPLETED | 00:04:09 | 0.0692 |
+| 55274 | `k-e3_grpo-150` | COMPLETED | 00:04:14 | 0.0706 |
+| 55277 | `k-e4a_format-100` | COMPLETED | 00:04:13 | 0.0703 |
+| 55278 | `k-e4a_format-150` | COMPLETED | 00:04:15 | 0.0708 |
+| 55281 | `k-e4b_random-100` | COMPLETED | 00:04:22 | 0.0728 |
+| 55282 | `k-e4b_random-150` | COMPLETED | 00:04:17 | 0.0714 |
+| 55491 | `e3_grpo_repair_train` | COMPLETED | 00:47:21 | 0.7892 |
+| 55493 | `e3_grpo_repair_val_checkpoint_50` | COMPLETED | 00:02:29 | 0.0414 |
+| 55494 | `e3_grpo_repair_val_checkpoint_100` | COMPLETED | 00:02:33 | 0.0425 |
+| 55495 | `e3_grpo_repair_val_checkpoint_150` | COMPLETED | 00:02:28 | 0.0411 |
+| 55496 | `e3_grpo_repair_val_checkpoint_200` | COMPLETED | 00:02:33 | 0.0425 |
+| 55497 | `e4a_format_repair_train` | COMPLETED | 00:47:12 | 0.7867 |
+| 55499 | `e4a_format_repair_val_checkpoint_50` | COMPLETED | 00:02:33 | 0.0425 |
+| 55500 | `e4a_format_repair_val_checkpoint_100` | COMPLETED | 00:02:33 | 0.0425 |
+| 55501 | `e4a_format_repair_val_checkpoint_150` | COMPLETED | 00:02:33 | 0.0425 |
+| 55502 | `e4a_format_repair_val_checkpoint_200` | COMPLETED | 00:02:31 | 0.0419 |
+| 55503 | `e4b_random_repair_train` | COMPLETED | 00:48:20 | 0.8056 |
+| 55505 | `e4b_random_repair_val_checkpoint_50` | COMPLETED | 00:02:29 | 0.0414 |
+| 55506 | `e4b_random_repair_val_checkpoint_100` | COMPLETED | 00:02:32 | 0.0422 |
+| 55507 | `e4b_random_repair_val_checkpoint_150` | COMPLETED | 00:02:30 | 0.0417 |
+| 55508 | `e4b_random_repair_val_checkpoint_200` | COMPLETED | 00:02:27 | 0.0408 |
+| 55511 | `m-e3_grpo-100` | COMPLETED | 00:04:13 | 0.0703 |
+| 55513 | `m-e3_grpo-200` | COMPLETED | 00:04:23 | 0.0731 |
+| 55514 | `m-e4a_format-50` | COMPLETED | 00:04:14 | 0.0706 |
+| 55515 | `m-e4a_format-100` | COMPLETED | 00:04:14 | 0.0706 |
+| 55516 | `m-e4a_format-150` | COMPLETED | 00:04:22 | 0.0728 |
+| 55517 | `m-e4a_format-200` | COMPLETED | 00:04:19 | 0.0719 |
+| 55518 | `m-e4b_random-50` | COMPLETED | 00:04:12 | 0.0700 |
+| 55519 | `m-e4b_random-100` | COMPLETED | 00:04:21 | 0.0725 |
+| 55520 | `m-e4b_random-150` | COMPLETED | 00:04:16 | 0.0711 |
+| 55630 | `matched-last-three` | COMPLETED | 00:12:31 | 0.2086 |
+
+See the [P0 validation report](../reports/p0/README.md) for model-level resource comparisons.
 
 ## P0 submissions
 
