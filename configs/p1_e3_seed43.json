@@ -1,0 +1,7 @@
+{
+  "extends": "e3_grpo.json",
+  "seed": 43,
+  "steps": 50,
+  "save_steps": 5,
+  "output_dir": "runs/p1_e3_seed43"
+}

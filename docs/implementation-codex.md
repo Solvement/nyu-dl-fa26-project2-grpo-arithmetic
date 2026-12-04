@@ -349,3 +349,21 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** All three corrected histories record 200 optimizer steps. All twelve checkpoints have official validation scores and 600-row private files. The serial A100 job completed in 12 minutes 31 seconds. The seven candidates present in both training attempts have identical adapter and CSV digests.
 - **Choice and reasons.** Publish the seven-arm results, twelve validation and digest records, measured curves, all two failures of the strongest run and reconciled GPU-hours. Keep predictions and weights in the private workspace. Propose a second rollout seed and earlier checkpoints to resolve the one-question GRPO gain.
 - **Deferred.** The coordinator chooses P1 and approves any exact CSV individually. No matched candidate has been uploaded.
+
+## C55 · 2026-12-04 · Run the owner-selected P1 seed replication
+
+- **Background and options.** P0's best exact-reward GRPO policy improves one question over its one-epoch SFT parent at seed 42. The owner selected a second rollout seed for exact-answer and format-only reward arms, saving steps 10, 25 and 50, from the same fixed SFT checkpoint and evaluating the same 300 validation IDs.
+- **Choice and reasons.** Use seed 43, the next deterministic seed after P0's 42, for both matched arms. Preserve the P0 training recipe, fixed SFT adapter and training pass-rate profile, and HF greedy inference protocol. Configure 50 optimizer steps with saves every five steps so the requested steps 10, 25 and 50 exist; evaluate and produce matching 600-row test candidates only for those requested steps. Compare each answer by validation row ID against SFT.
+- **Deferred.** New reward shaping, longer SFT and checkpoint averaging await this replication and the requested failure-mode audit.
+
+## C56 · 2026-12-04 · Use all five authorized Kaggle slots
+
+- **Background and options.** The owner authorized up to five Kaggle entries per UTC day and explicitly revoked C43's per-CSV approval restriction. Five P0 candidates had been validated and 2026-12-04 daily slots were available.
+- **Choice and reasons.** Submit E3 steps 50, 200, 100 and 150 plus E4a format step 50. Kaggle recorded public scores 0.99444, 0.98888, 0.97777, 0.99444 and 0.97777, respectively. Selection remains based on all 300 validation IDs, with public scores as a check.
+- **Evidence.** Kaggle submission references, UTC times and CSV SHA-256 values are recorded in `reports/kaggle_submissions.md`.
+
+## C57 · 2026-12-04 · Draft the report from verified P0 and reserve P1 slots
+
+- **Background and options.** The assignment permits any report format, requires a PDF of at most eight pages and specifies results, methodology, training-reward figure, successes/failures, citations and a public repository link. P1 must complete before the draft can be final.
+- **Choice and reasons.** Draft in Markdown and build a PDF with a reproducible local script. Include verified P0 figures/results, Kaggle scores, and explicit placeholders for team member names and P1 numbers. Keep the report under the page limit.
+- **Blocker.** P1 cannot be launched or evaluated until an OOD Jupyter terminal accepts input: the embedded browser host reports unavailable, and native Orca window input fails activation. The P0-backed draft remains reviewable while terminal access is restored.

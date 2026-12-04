@@ -1,0 +1,7 @@
+{
+  "extends": "e4a_format.json",
+  "seed": 43,
+  "steps": 50,
+  "save_steps": 5,
+  "output_dir": "runs/p1_e4a_seed43"
+}
