@@ -453,3 +453,13 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 ## C74 · 2026-12-04 · Resume the q/v rank-8 control after configuration repair
 - **Choice and reasons.** Pulled the exact LoRA override and reused the completed q/v SFT result, avoiding a duplicate fit. Submitted GRPO and its dependent SFT/checkpoint inference evaluations with the same validation IDs and test order.
 - **Execution.** GRPO job 56124 was accepted after SFT job 56106; the submitter also queued SFT validation and validation/test inference for checkpoints 10, 25, and 50. Results and runtime are pending.
+
+## C75 · 2026-12-04 · Reproduce final inference from a fresh clone on the laptop GPU
+- **Background and options.** The coordinator highlighted that graders may independently run the committed final adapter on the test set and a fresh hidden set. The selected validation result was measured on an A100, while current laptop hardware is an RTX 5060.
+- **Choice and reasons.** Clone `origin/main` into a separate temporary directory, then run the documented HF greedy command from that clone for both `validation.csv` and `test.csv` on the RTX 5060. Compare all validation answers with the expected score and all 600 test answers against the committed CSV; preserve the selected adapter regardless of numeric differences.
+- **Deferred.** Runtime, validation accuracy, test row match count, and any cross-GPU differences will be recorded after execution.
+
+## C76 · 2026-12-04 · Clarify which two-epoch SFT run was performed
+- **Background.** Report review caught wording that could imply the two-epoch SFT experiment came from the supplied starter.
+- **Choice and reasons.** Change it to “Our two-epoch SFT trial,” which accurately identifies this project's experiment.
+- **Result.** Report source corrected; final PDF rebuild and push are pending with the next complete report update.
