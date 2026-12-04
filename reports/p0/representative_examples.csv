@@ -1,0 +1,25 @@
+run,result,id,difficulty,expression,gold,prediction,completion,correct,error_type,finish_reason
+e3_val/checkpoint-50,success,validation_0000,easy,69 - 41,28,28,"69 - 41 = 28
+FINAL: 28",True,success,stop
+e3_val/checkpoint-50,success,validation_0001,medium,17 * 9,153,153,"17 * 9 = 153
+FINAL: 153",True,success,stop
+e3_val/checkpoint-50,success,validation_0003,hard,66 * 78 - 26,5122,5122,"66 * 70 = 4620
+66 * 8 = 528
+4620 + 528 = 5148
+5148 - 26 = 5122
+FINAL: 5122",True,success,stop
+e3_val/checkpoint-50,success,validation_0002,easy,79 - 78,1,1,"79 - 78 = 1
+FINAL: 1",True,success,stop
+e3_val/checkpoint-50,success,validation_0004,medium,50 + 8 * 9,122,122,"8 * 9 = 72
+50 + 72 = 122
+FINAL: 122",True,success,stop
+e3_val/checkpoint-50,failure,validation_0095,hard,57 * 79 - 22,4481,4581,"57 * 70 = 4090
+57 * 9 = 513
+4090 + 513 = 4603
+4603 - 22 = 4581
+FINAL: 4581",False,multiplication step,stop
+e3_val/checkpoint-50,failure,validation_0108,hard,78 * 97 - 68,7498,7598,"78 * 90 = 7020
+78 * 7 = 546
+7020 + 546 = 7566
+7566 - 68 = 7598
+FINAL: 7598",False,addition/subtraction step,stop

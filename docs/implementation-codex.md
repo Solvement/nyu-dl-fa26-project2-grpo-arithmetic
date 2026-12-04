@@ -331,3 +331,15 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** The corrected trainer and launcher passed the native CPU-node preflight against the original resolved configurations, checkpoint parent and profile.
 - **Choice and reasons.** Submit A100 training jobs 55491 (exact), 55497 (format) and 55503 (random) from commit `fa5e9d9`. Jobs 55492–55509 gate, evaluate and rank their checkpoints. Jobs 55510–55521 only prepare private candidate files; zero-GPU job 55522 packages outputs and Slurm accounting after the candidate jobs finish.
 - **Rejected.** Publishing prediction files or sending any candidate to Kaggle is outside the current approval. Candidate selection uses all 300 validation rows.
+
+## C52 · 2026-12-03 · Apply the prespecified checkpoint tie break
+
+- **Background and options.** All twelve corrected checkpoints were scored on the same 300 validation IDs. Exact reward scored 298 at every checkpoint. Format reached 297 at steps 50 and 150. Random reached 293 at steps 50 and 100.
+- **Choice and reasons.** Report step 50 for each arm, following the earliest-step tie break. Recompute the paired changes and retain the exact candidate files for separate coordinator review. The selected exact policy corrected two SFT errors and introduced one. Only two failures exist for its requested error analysis.
+- **Rejected.** Choosing among equal validation scores by private test predictions or leaderboard results would change the selection rule. The P1 plan remains a proposal.
+
+## C53 · 2026-12-03 · Recover three private inference files on one A100
+
+- **Background and options.** All twelve A100 validation runs and ranking completed. Slurm held three private test jobs after failing to retrieve their user environment. Each had one restart, zero priority and no start time. An explicit release failed for each.
+- **Choice and reasons.** Preserve the nine completed private files. Submit only the three missing HF predictions serially inside one fresh A100 allocation (55630), keeping the same hardware, protocol and validated adapters. Replace the obsolete archive dependency with zero-GPU job 55631. The old held jobs consumed no recorded GPU-hours.
+- **Rejected.** Restarting training or validation would add no evidence. Changing inference hardware is deferred unless the fresh A100 allocation also fails.
