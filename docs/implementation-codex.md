@@ -407,3 +407,8 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 ## C65 · 2026-12-04 · Reconcile P0 documentation with the authorized Kaggle uploads
 - **Background and options.** The P0 README still claimed matched submissions were disabled and P1 awaited coordinator approval after the owner had authorized all daily slots and the five 2026-12-04 uploads had been made.
 - **Choice and reasons.** Update the README to record the C43 reversal, point to the submission ledger, and replace the stale P1 proposal with the executed seed-43 design and project report.
+
+## C66 · 2026-12-04 · Package P1 metrics, predictions and adapter files for analysis
+- **Background and options.** P1 artifacts and checkpoints live on HPC scratch; validation rows are needed to compare each seed-43 checkpoint against SFT, while test CSVs and traces are needed for audit and candidate transfer. The local workspace keeps run outputs ignored.
+- **Choice and reasons.** Package only P1 stats, configs, histories, validation/test CSVs and traces, and LoRA adapter config/weights in one authenticated OOD download. Keep the per-row evidence local and ignored after analysis; only the selected final adapter and submission CSV will be published under the owner-authorized exception.
+- **Rejected.** Copying optimizer state or unrelated checkpoint files would enlarge the transfer without helping report, validation or artifact reproduction.
