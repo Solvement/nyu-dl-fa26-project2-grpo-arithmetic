@@ -449,3 +449,7 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** The first controlled GRPO job failed before training because it inherited the main method's mixed LoRA rank/placement from its base config while loading the q/v rank-8 SFT adapter.
 - **Choice and reasons.** Override the GRPO config's LoRA fields to match the q/v rank-8 adapter exactly, then rerun the detached chain. Reuse completed SFT job 56106 instead of spending A100 time repeating it; the submitter accepts an existing successful SFT job ID for this purpose.
 - **Result.** The exception was `The SFT adapter LoRA settings do not match cfg['lora']`. SFT job 56106 completed in 1:42; GRPO job 56107 failed in 0:47 and all dependent inference jobs were skipped. The corrected config is ready to pull and resubmit; the failed attempt will not be reported as an experiment result.
+
+## C74 · 2026-12-04 · Resume the q/v rank-8 control after configuration repair
+- **Choice and reasons.** Pulled the exact LoRA override and reused the completed q/v SFT result, avoiding a duplicate fit. Submitted GRPO and its dependent SFT/checkpoint inference evaluations with the same validation IDs and test order.
+- **Execution.** GRPO job 56124 was accepted after SFT job 56106; the submitter also queued SFT validation and validation/test inference for checkpoints 10, 25, and 50. Results and runtime are pending.
