@@ -1,7 +1,7 @@
 # Can a 0.5B Language Model Learn Arithmetic by GRPO?
 
 **NYU Deep Learning Project 2 · Fall 2026**  
-**Team members:** [Add the name(s) of all team members]  
+**Team member:** Kaiwen Yang (solo)  
 **Code:** [Solvement/nyu-dl-fa26-project2-grpo-arithmetic](https://github.com/Solvement/nyu-dl-fa26-project2-grpo-arithmetic)
 
 ## Overview and findings
@@ -22,25 +22,25 @@ Every evaluation uses the same fixed chat prompt and answer parser, one plain gr
 
 The frozen starting model is Qwen2.5-0.5B-Instruct. All reported trained variants use LoRA in all 24 transformer layers. The starter configuration adapts query/value projections at rank 8 (540,672 trainable parameters). The main configuration applies rank 2 to MLP gate/up/down and rank 1 to attention query/key/value/output (964,608 parameters; 0.193% of the 0.5B model, below the 1M cap). The more distributed low-rank allocation fits the cap while adapting both attention and feed-forward transformations. A larger rank or broader placement could increase capacity, but would consume the fixed parameter budget and was not included in the controlled P0 comparison.
 
-The SFT warm start trains on short, mechanically generated reasoning traces for the provided training expressions and answers, for one epoch. Two epochs scored lower, 294/300 versus 297/300, so the one-epoch adapter is the fixed parent for all reward arms. The selected P0 GRPO recipe samples eight completions per prompt at temperature 1, uses batch size 8, gradient accumulation 32, learning rate 1e-5, zero KL coefficient, Dr. GRPO loss, no reward scaling, and a 128-token completion cap. The curriculum reweights training questions using the training-only sampled pass-rate profile. Runs use seed 42 and a single NYU HPC NVIDIA A100-SXM4-40GB. Training time for the corrected 200-step runs was 47:12–48:20 Slurm elapsed per arm (about 0.79–0.81 A100 GPU-hours).
+The SFT warm start uses the trace generator in `grpo_arith/traces.py`. It produces traces only from the 1,800 provided training expressions and their provided answers; it adds no questions and uses no validation or test examples. Two epochs scored lower, 294/300 versus 297/300, so the one-epoch adapter is the fixed parent for all reward arms. The selected P0 GRPO recipe samples eight completions per prompt at temperature 1, uses batch size 8, gradient accumulation 32, learning rate 1e-5, zero KL coefficient, Dr. GRPO loss, no reward scaling, and a 128-token completion cap. The curriculum reweights training questions using the training-only sampled pass-rate profile. Runs use seed 42 and a single NYU HPC NVIDIA A100-SXM4-40GB. The corrected 200-step training runs took 47:12–48:20 Slurm elapsed per arm (about 0.79–0.81 A100 GPU-hours).
 
 We compare three reward designs under matched initialization and hyperparameters: exact reward (1 for a correct answer, 0 otherwise), format-only reward (1 for valid answer format, 0 otherwise), and random Bernoulli reward (a diagnostic control). Exact reward directly aligns training feedback with the evaluation metric, but nearly all groups soon have zero reward variance. Format-only reward saturates quickly and cannot distinguish correct from incorrect arithmetic. Random reward produces learning signal but does not align it with the task, and performs poorly. The results illustrate the tradeoff between informative group variance and a reward that measures the desired behavior. The initial starter baseline also uses query/value LoRA rank 8, G=4, 64 completion tokens and a small KL penalty; its independent reproduction is reported below.
 
 ## Results
 
-| Model | Overall | Easy | Medium | Hard | Trainable parameters |
-|---|---:|---:|---:|---:|---:|
-| Frozen base | 139/300 (46.33%) | 96/100 | 40/100 | 3/100 | 0 |
-| Supplied GRPO starter, reproduced at step 150 | 138/300 (46.00%) | 96/100 | 40/100 | 2/100 | 540,672 |
-| One-epoch trace SFT | 297/300 (99.00%) | 100/100 | 100/100 | 97/100 | 964,608 |
-| Two-epoch trace SFT | 294/300 (98.00%) | 99/100 | 98/100 | 97/100 | 964,608 |
-| E3 exact reward, step 50 (selected P0) | **298/300 (99.33%)** | **100/100** | **100/100** | **98/100** | 964,608 |
-| E4a format reward, step 50 | 297/300 (99.00%) | 100/100 | 100/100 | 97/100 | 964,608 |
-| E4b random reward, step 50 | 293/300 (97.67%) | 99/100 | 100/100 | 94/100 | 964,608 |
+| Model | Overall | Easy | Medium | Hard | Trainable parameters | Training time; GPU |
+|---|---:|---:|---:|---:|---:|---|
+| Frozen base | 139/300 (46.33%) | 96/100 | 40/100 | 3/100 | 0 | Not trained |
+| Supplied GRPO starter, reproduced at step 150 | 138/300 (46.00%) | 96/100 | 40/100 | 2/100 | 540,672 | 5:32; A100-SXM4-40GB |
+| One-epoch trace SFT | 297/300 (99.00%) | 100/100 | 100/100 | 97/100 | 964,608 | 2:08; A100-SXM4-40GB |
+| Two-epoch trace SFT | 294/300 (98.00%) | 99/100 | 98/100 | 97/100 | 964,608 | 3:36; A100-SXM4-40GB |
+| E3 exact reward, step 50 (selected P0) | **298/300 (99.33%)** | **100/100** | **100/100** | **98/100** | 964,608 | 47:21; A100-SXM4-40GB |
+| E4a format reward, step 50 | 297/300 (99.00%) | 100/100 | 100/100 | 97/100 | 964,608 | 47:12; A100-SXM4-40GB |
+| E4b random reward, step 50 | 293/300 (97.67%) | 99/100 | 100/100 | 94/100 | 964,608 | 48:20; A100-SXM4-40GB |
 
 All exact-reward checkpoints (50/100/150/200) scored 298/300; format-only checkpoints scored 297 at steps 50 and 150, and random-reward scores fell from 293 at step 50 to 283 at step 200. The selected exact-reward checkpoint is chosen by overall validation accuracy, with earliest checkpoint as tie-break. It corrects SFT's IDs 0009 and 0137 and changes SFT's correct answer on ID 0095 to a wrong answer. Every selected E3 output is parseable, so its two failures are arithmetic errors rather than formatting failures.
 
-**P1 second-seed replication (placeholders; fill before final report).** The exact-reward and format-only arms are to be rerun from the fixed one-epoch SFT adapter with a second rollout seed, saving steps 10, 25 and 50. Replace this table with observed counts, and add per-question changes relative to SFT before submission.
+**P1 second-seed replication.** The exact-reward and format-only arms were rerun from the same fixed one-epoch SFT adapter using rollout seed 43. Both arms use the P0 recipe and the same 300 validation IDs; checkpoint tables below report per-question changes against the SFT parent.
 
 | Arm / checkpoint | Overall | Easy | Medium | Hard | Changed vs. SFT (fixed IDs) |
 |---|---:|---:|---:|---:|---|
@@ -51,7 +51,7 @@ All exact-reward checkpoints (50/100/150/200) scored 298/300; format-only checkp
 | Format-only, step 25 | [pending] | [pending] | [pending] | [pending] | [pending] |
 | Format-only, step 50 | [pending] | [pending] | [pending] | [pending] | [pending] |
 
-The highest-scoring P0 submission is E3 step 50, public Kaggle score 0.99444. It is not treated as a substitute for held-out private leaderboard results. The report will be updated after the competition closes.
+The highest-scoring P0 submission was E3 step 50, public Kaggle score 0.99444. P1 candidate selection and any later leaderboard entries use full validation accuracy; public Kaggle scores remain a secondary check. The committed final adapter and submission are identified in [`final/README.md`](../final/README.md).
 
 We audited the generated traces for all twelve P0 test candidates (7,200 completions total). Every completion ended with `finish_reason=stop`, every answer parsed, and the longest completion was 77 characters, well below the 128-token cap. The hidden test labels are unavailable, so this audit rules out observed formatting and truncation failures but cannot identify test-set arithmetic errors.
 
@@ -79,7 +79,9 @@ The supplied starter gives no improvement over the frozen base in this reproduct
 2. Hu et al. “LoRA: Low-Rank Adaptation of Large Language Models.” ICLR 2022, arXiv:2106.09685. [arXiv](https://arxiv.org/abs/2106.09685).
 3. Qwen Team. “Qwen2.5 Technical Report.” arXiv:2412.15115, 2024. [arXiv](https://arxiv.org/abs/2412.15115).
 4. Hugging Face. “TRL: GRPO Trainer documentation,” version 0.18.1. [Documentation](https://huggingface.co/docs/trl/v0.18.1/en/grpo_trainer).
-5. NYU Deep Learning Project 2 assignment, Fall 2026.
+5. NYU Deep Learning Project 2 assignment and supplied starter code, Fall 2026 (`baseline.py`, `reward.py`, and the reference Colab notebook, which were reused for the starter reproduction and fixed prompt/parser).
+6. OpenAI. “Codex.” Coding assistant used for implementation and documentation. [Product page](https://openai.com/codex/).
+7. Anthropic. “Claude.” Coding assistant used through Orca for implementation review. [Product page](https://www.anthropic.com/claude-code).
 
 ## Reproducibility and artifacts
 

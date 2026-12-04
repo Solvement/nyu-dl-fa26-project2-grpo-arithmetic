@@ -1,6 +1,6 @@
 # GRPO for arithmetic with Qwen2.5-0.5B-Instruct
 
-This solo NYU Deep Learning project evaluates whether group-relative policy optimization improves greedy arithmetic accuracy over the frozen model and a supervised LoRA warm start. The original `baseline.py`, `reward.py`, and Colab notebook reproduce the supplied starter. The configurable experiments live in `grpo_arith/`. The competition deadline is December 13, 2026 at 11:59 p.m. ET.
+This solo NYU Deep Learning project by Kaiwen Yang evaluates whether group-relative policy optimization improves greedy arithmetic accuracy over the frozen model and a supervised LoRA warm start. The original `baseline.py`, `reward.py`, and Colab notebook reproduce the supplied starter. The configurable experiments live in `grpo_arith/`. The competition deadline is December 13, 2026 at 11:59 p.m. ET.
 
 On the 300-question validation set, the one-epoch SFT warm start scored 297/300. The selected exact-reward GRPO checkpoint scored 298/300, including 98/100 hard questions. [P0 validation report and training curves](reports/p0/README.md)
 
