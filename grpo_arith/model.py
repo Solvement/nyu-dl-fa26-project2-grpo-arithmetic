@@ -130,8 +130,29 @@ def assert_own_sft_adapter(adapter: str | Path, lora_spec: Mapping[str, Any] | N
 
     path = Path(adapter)
     marker = path / "grpo_arith_sft.json"
-    if not path.is_dir() or not marker.is_file():
+    if not path.is_dir():
         raise ValueError("GRPO may resume only from an adapter produced by grpo_arith.sft.")
+    if not marker.is_file():
+        # P0 SFT adapters predate the in-adapter provenance marker. Accept them
+        # only when their sibling run record and PEFT config identify the same
+        # project SFT stage, base model, and LoRA specification.
+        run_config = path.parent / "config.json"
+        peft_config = path / "adapter_config.json"
+        if not run_config.is_file() or not peft_config.is_file():
+            raise ValueError("GRPO may resume only from an adapter produced by grpo_arith.sft.")
+        recorded = json.loads(run_config.read_text(encoding="utf-8"))
+        peft = json.loads(peft_config.read_text(encoding="utf-8"))
+        spec = _normalize_spec(lora_spec)
+        peft_rank_pattern = {str(key): int(value) for key, value in peft.get("rank_pattern", {}).items()}
+        if (recorded.get("stage") != "sft" or recorded.get("lora") != spec
+                or peft.get("peft_type") != "LORA" or peft.get("task_type") != "CAUSAL_LM"
+                or peft.get("base_model_name_or_path") != BASE_MODEL
+                or int(peft.get("r", -1)) != spec["r"]
+                or int(peft.get("lora_alpha", -1)) != spec["alpha"]
+                or set(peft.get("target_modules", [])) != set(spec["target_modules"])
+                or peft_rank_pattern != spec["rank_pattern"]):
+            raise ValueError("The supplied legacy adapter is not a compatible project SFT checkpoint.")
+        return path
     metadata = json.loads(marker.read_text(encoding="utf-8"))
     if metadata.get("stage") != "sft" or metadata.get("base_model") != BASE_MODEL:
         raise ValueError("The supplied adapter is not a compatible project SFT checkpoint.")
