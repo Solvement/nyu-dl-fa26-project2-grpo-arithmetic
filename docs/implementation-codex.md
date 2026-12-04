@@ -398,3 +398,8 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 ## C63 · 2026-12-04 · Identify the competition submission on the report
 - **Background and options.** The coordinator confirmed that graders need a direct mapping from this report and public repository to the Kaggle entry.
 - **Choice and reasons.** Add the owner-provided Kaggle team `Kevin_1220`, username `kevin1220`, and competition `nyu-dl-f26-project-2` to the report cover and README. Keep the author identity separate and do not include an email or NetID.
+
+## C64 · 2026-12-04 · Complete report disclosure and provenance details
+- **Background and options.** The assignment requires methodological disclosure, citations for reused starter code and coding assistants, and training time/GPU details for the reported methods.
+- **Choice and reasons.** Name `grpo_arith/traces.py` and state it generates traces only from the 1,800 provided training examples and answers. Cite the supplied starter files and the coding assistants, and report the measured A100 Slurm elapsed time for the starter, both SFT runs, and P0 reward arms. Preserve the eight-page maximum.
+- **Deferred.** Final candidate results, reward table outputs, and the final adapter/CSV hashes will be filled after P1 inference and selection.

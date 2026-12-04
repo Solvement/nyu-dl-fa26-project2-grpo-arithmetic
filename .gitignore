@@ -23,5 +23,7 @@ wandb/
 *.safetensors
 !final_adapter/*.safetensors
 !final_adapter/*.bin
+!final/adapter/*.safetensors
+!final/adapter/*.bin
 project2.pdf
 tmp/
