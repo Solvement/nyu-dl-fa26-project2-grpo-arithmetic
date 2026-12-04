@@ -367,3 +367,15 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** The assignment permits any report format, requires a PDF of at most eight pages and specifies results, methodology, training-reward figure, successes/failures, citations and a public repository link. P1 must complete before the draft can be final.
 - **Choice and reasons.** Draft in Markdown and build a PDF with a reproducible local script. Include verified P0 figures/results, Kaggle scores, and explicit placeholders for team member names and P1 numbers. Keep the report under the page limit.
 - **Blocker.** P1 cannot be launched or evaluated until an OOD Jupyter terminal accepts input: the embedded browser host reports unavailable, and native Orca window input fails activation. The P0-backed draft remains reviewable while terminal access is restored.
+
+## C58 · 2026-12-04 · Audit P0 test completions before interpreting leaderboard errors
+
+- **Background and options.** Test labels are hidden, but each P0 test candidate retained one completion trace and a finish reason. A malformed output or token-cap stop can be distinguished from an unobservable arithmetic error.
+- **Choice and reasons.** Audit all twelve matched P0 candidate traces (7,200 rows) for finish reasons, parser sentinel and maximum text length. Report arithmetic test error counts as unobservable without labels.
+- **Result.** Every completion ended with `stop`; no prediction used `-999999`; maximum completion text length was 77 characters. There is no evidence of test truncation or invalid formatting in these traces. The two selected validation failures are arithmetic: a tens-place multiplication product and a final subtraction.
+
+## C59 · 2026-12-04 · Restore HPC access with a fresh zero-GPU Jupyter session
+
+- **Background and options.** Existing OOD Jupyter sessions had completed and their old terminal websocket was terminated. The native Orca browser surface could not accept input; Orca's built-in browser remained connected to the signed-in OOD dashboard.
+- **Choice and reasons.** Launch a fresh six-hour CPU-only JupyterLab session with scratch as its root, open a new Jupyter terminal, and use the detached Slurm workflow for all model work. The remote repository fast-forwarded to public commit `c79fa12`.
+- **Execution.** P1 exact and format training were submitted as Slurm jobs 55804 and 55805 on separate A100 nodes; validation and test inference jobs 55810–55821 depend on their corresponding training jobs. The A100 allocations are detached from the browser session.

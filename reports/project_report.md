@@ -63,7 +63,9 @@ Across 200 steps, exact reward averaged 0.9769 and 90.33% of groups had zero rew
 
 **Failure 1:** ID 0095, `57 × 79 − 22`. The trace computes the tens partial product as `57 × 70 = 4090` rather than 3990, leading to the wrong final answer 4581 instead of 4481. This is a multiplication place-value error.
 
-**Failure 2:** ID 0108, `78 × 97 − 68`. Both partial products and their sum are correct, but the trace says `7566 − 68 = 7598`; the correct answer is 7498. This is a subtraction error after correct multiplication. Both errors appear within the generation limit and include a parseable final line. We saw no truncation or stop-reason failure in the selected checkpoint's two validation errors; a full test-time stop-reason audit remains pending with access to P1/test-generation traces.
+**Failure 2:** ID 0108, `78 × 97 − 68`. Both partial products and their sum are correct, but the trace says `7566 − 68 = 7598`; the correct answer is 7498. This is a subtraction error after correct multiplication. Both errors appear within the generation limit and include a parseable final line. Neither selected validation error was truncated; both finished with the normal `stop` reason.
+
+We audited the generated traces for all twelve P0 test candidates (7,200 completions total). Every completion ended with `finish_reason=stop`, every answer parsed, and the longest completion was 77 characters, well below the 128-token cap. The hidden test labels are unavailable, so this audit rules out observed formatting and truncation failures but cannot identify test-set arithmetic errors.
 
 ## Limitations and next steps
 
