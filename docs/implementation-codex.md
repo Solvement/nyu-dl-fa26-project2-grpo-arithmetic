@@ -313,3 +313,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** In TRL 0.18.1 the sampler counts all 506 curriculum entries in its length but iterates only complete 32-prompt groups. The 480 entries used per epoch yield 15 optimizer updates. Transformers allocated 13 epochs using the overstated length, ending at 195 updates.
 - **Choice and reasons.** Preserve TRL's sampling iterator, shuffling and training settings. Override its reported length to count complete groups, and fail the stage if its actual optimizer step or scheduled final checkpoint is missing. The planner now allows 14 epochs to reach exactly 200 steps. A CPU test compares reported and actual iterator lengths on the original 506-entry shape.
 - **Rejected.** Adding examples or padding the curriculum would change the sampling distribution. Raising the configured maximum above 200 would change scheduling and would still need a separate stopping condition.
+
+## C49 · 2026-12-03 · Retire superseded evaluations that never obtained a working node
+
+- **Background and options.** The initial attempt produced seven scored checkpoints with private test files. Slurm cancelled the first attempt's random step-50 evaluation during provisioning. The format step-50 evaluation and the corresponding two test jobs were still pending. The three absent step-200 adapters had already caused the other evaluation failures.
+- **Choice and reasons.** Cancel the three pending jobs from the superseded attempt and its impossible downstream dependencies. Retain its seven completed files, all stage histories and accounting. The matched rerun scores all twelve checkpoints independently.
+- **Rejected.** Provisioning replacement nodes for the old and the corrected graph concurrently would duplicate a comparison whose requested endpoint the old graph never reached.
