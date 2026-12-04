@@ -1,0 +1,19 @@
+{
+  "stage": "sft",
+  "seed": 42,
+  "lora": {
+    "r": 8,
+    "alpha": 16,
+    "target_modules": ["q_proj", "v_proj"],
+    "rank_pattern": {}
+  },
+  "epochs": 1,
+  "batch_size": 8,
+  "grad_accum": 4,
+  "lr": 0.0001,
+  "lr_scheduler_type": "constant_with_warmup",
+  "warmup_steps": 3,
+  "max_completion_length": 128,
+  "logging_steps": 1,
+  "output_dir": "runs/p1_qv8_sft"
+}
