@@ -1,0 +1,32 @@
+{
+  "selected_candidate": "P1 E3 exact-reward, rollout seed 43, step 10",
+  "selection_rule": "highest exact-match accuracy on all 300 official validation questions; earliest checkpoint breaks ties",
+  "validation": {
+    "overall_correct": 299,
+    "total": 300,
+    "easy_correct": 100,
+    "medium_correct": 100,
+    "hard_correct": 99
+  },
+  "trainable_parameters": 964608,
+  "training_time": "15:09",
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "sft_parent_validation": {
+    "overall_correct": 297,
+    "total": 300,
+    "easy_correct": 100,
+    "medium_correct": 100,
+    "hard_correct": 97
+  },
+  "changed_vs_sft": {
+    "fixed": [
+      "validation_0009",
+      "validation_0137"
+    ],
+    "regressed": []
+  },
+  "validation_stats_source": "HPC run p1_e3_seed43/validation/step-10/stats.json; paired traces compared with P0 e2_sft_val/traces.jsonl",
+  "adapter_source": "HPC run p1_e3_seed43/trainer/checkpoint-10",
+  "adapter_sha256": "8581d77fb61cd95b79494f1454650309cd0df55a10c2cbcf32b829a95220ad20",
+  "submission_sha256": "d0d12fd99b03a026b5afee26dc91ef4bb9e3075e4f676930408c9fde9ad9eab1"
+}

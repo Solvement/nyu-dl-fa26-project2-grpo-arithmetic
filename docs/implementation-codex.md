@@ -412,3 +412,20 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** P1 artifacts and checkpoints live on HPC scratch; validation rows are needed to compare each seed-43 checkpoint against SFT, while test CSVs and traces are needed for audit and candidate transfer. The local workspace keeps run outputs ignored.
 - **Choice and reasons.** Package only P1 stats, configs, histories, validation/test CSVs and traces, and LoRA adapter config/weights in one authenticated OOD download. Keep the per-row evidence local and ignored after analysis; only the selected final adapter and submission CSV will be published under the owner-authorized exception.
 - **Rejected.** Copying optimizer state or unrelated checkpoint files would enlarge the transfer without helping report, validation or artifact reproduction.
+
+## C67 · 2026-12-04 · Record measured P1 seed-43 validation and test behavior
+- **Background and options.** The second rollout seed is being evaluated from the exact fixed P0 SFT adapter with the same prompts, 300 validation IDs, one greedy completion and 128-token cap. Some Slurm inference jobs were delayed/requeued while OOD terminal websockets became unavailable; completed files remain readable through the OOD file browser.
+- **Choice and reasons.** Compare every saved P1 step against the paired SFT traces and use full validation accuracy with earliest-checkpoint tie-break for candidate selection. Keep public Kaggle scores secondary.
+- **Observed.** Exact step 10 is 299/300 (100 easy, 100 medium, 99 hard), fixing SFT IDs 0009 and 0137 with no regressions; step 50 is 298/300 and additionally regresses ID 0095. Format-only step 10 remains at 297/300 with the same errors as SFT; step 25 falls to 296/300, fixing ID 0137 and regressing ID 0105. All P1 test completions from the exact step-10 candidate stopped normally; all 600 parsed to integers and the longest contained 22 whitespace-delimited tokens, below the configured 128-token cap. Full P1 table waits on the two delayed step outputs.
+- **Rejected.** Changing output format or adding inference-time repair is not supported by the completion audit and would violate the single plain-greedy protocol.
+
+## C68 · 2026-12-04 · Evaluate a tied-checkpoint LoRA average
+- **Background and options.** P1 exact-reward steps 10 and 25 both scored 299/300, fixed the same two SFT errors and had no regression. A simple 50/50 average of their adapter tensors could smooth updates without changing the architecture or inference protocol.
+- **Choice and reasons.** Average the matching 964,608-parameter LoRA tensors from checkpoints 10 and 25, then run the complete 300-question validation set with the repository's HF greedy inference path and 128-token cap.
+- **Result.** The averaged adapter scored 299/300 (easy 100, medium 100, hard 99) and generated exactly the same 300 predictions as step 10. Keep step 10 by the earliest-checkpoint tie-break; averaging adds no measured benefit.
+- **Environment note.** The system Python lacked PEFT, so use the repository `.venv` with its pinned project dependencies; no code changes were needed.
+
+## C69 · 2026-12-04 · Complete the P1 validation table despite queued HPC inference
+- **Background and options.** Three inference jobs remained queued with Slurm reason `BeginTime`, including format-only step-50 validation. The same test/inference setup is available locally, and the project CUDA environment and model cache are present.
+- **Choice and reasons.** Evaluate format-only step 50 with the repository's exact HF greedy validation pipeline on the local RTX 5060 Laptop GPU. Disclose the hardware difference; the row's listed training GPU/time remain the A100 training run.
+- **Result.** Format-only step 50 is 297/300 (100 easy, 100 medium, 97 hard), with exactly the same predictions as the fixed SFT parent. The six P1 validation scores are now available. The two still-queued A100 inference jobs concern non-selected test CSVs; the selected step-10 test CSV is available and validated.

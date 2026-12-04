@@ -7,7 +7,7 @@
 
 ## Overview and findings
 
-We study whether supervised trace warm-starting followed by Group Relative Policy Optimization (GRPO) improves exact arithmetic accuracy for Qwen2.5-0.5B-Instruct under a one-million-trainable-parameter cap. On the fixed 300-question validation set, a one-epoch LoRA trace-SFT adapter reached 297/300 (99.00%). Exact-answer GRPO reached 298/300 (99.33%) at every saved checkpoint from steps 50 to 200. It fixed two SFT errors and introduced one, a net gain of one question. Format-only GRPO reached 297/300 at its best checkpoints; a random-reward control degraded to 283/300 by step 200. These results show that the warm start accounts for almost all of the observed improvement; the incremental GRPO gain is small and needs replication across rollout seeds.
+We study whether supervised trace warm-starting followed by Group Relative Policy Optimization (GRPO) improves exact arithmetic accuracy for Qwen2.5-0.5B-Instruct under a one-million-trainable-parameter cap. On the fixed 300-question validation set, a one-epoch LoRA trace-SFT adapter reached 297/300 (99.00%). In P0 (rollout seed 42), exact-answer GRPO reached 298/300 at steps 50–200. The independent P1 rollout seed 43 reached 299/300 at step 10, fixing two SFT errors with no regression; by step 50 it scored 298/300, fixing the same two and regressing one. Thus both seeds show a small positive exact-reward gain at step 50, while the best checkpoint gains one to two questions depending on seed and step. Format-only GRPO did not improve on SFT in either seed. The large gain comes from the SFT warm start; exact-reward GRPO adds a small, checkpoint-sensitive improvement.
 
 The highest P0 test candidate, E3 step 50, received a public Kaggle score of **0.99444**. Four other P0 candidates were also uploaded; the latest submission ledger records their public scores. Public leaderboard values are a secondary check; model selection uses all 300 labeled validation examples.
 
@@ -38,21 +38,24 @@ We compare three reward designs under matched initialization and hyperparameters
 | E3 exact reward, step 50 (selected P0) | **298/300 (99.33%)** | **100/100** | **100/100** | **98/100** | 964,608 | 47:21; A100-SXM4-40GB |
 | E4a format reward, step 50 | 297/300 (99.00%) | 100/100 | 100/100 | 97/100 | 964,608 | 47:12; A100-SXM4-40GB |
 | E4b random reward, step 50 | 293/300 (97.67%) | 99/100 | 100/100 | 94/100 | 964,608 | 48:20; A100-SXM4-40GB |
+| P1 exact reward, seed 43, step 10 (selected final) | **299/300 (99.67%)** | **100/100** | **100/100** | **99/100** | 964,608 | 15:09; A100-SXM4-40GB |
 
 All exact-reward checkpoints (50/100/150/200) scored 298/300; format-only checkpoints scored 297 at steps 50 and 150, and random-reward scores fell from 293 at step 50 to 283 at step 200. The selected exact-reward checkpoint is chosen by overall validation accuracy, with earliest checkpoint as tie-break. It corrects SFT's IDs 0009 and 0137 and changes SFT's correct answer on ID 0095 to a wrong answer. Every selected E3 output is parseable, so its two failures are arithmetic errors rather than formatting failures.
 
 **P1 second-seed replication.** The exact-reward and format-only arms were rerun from the same fixed one-epoch SFT adapter using rollout seed 43. Both arms use the P0 recipe and the same 300 validation IDs; checkpoint tables below report per-question changes against the SFT parent.
 
-| Arm / checkpoint | Overall | Easy | Medium | Hard | Changed vs. SFT (fixed IDs) |
-|---|---:|---:|---:|---:|---|
-| Exact, step 10 | [pending] | [pending] | [pending] | [pending] | [pending] |
-| Exact, step 25 | [pending] | [pending] | [pending] | [pending] | [pending] |
-| Exact, step 50 | [pending] | [pending] | [pending] | [pending] | [pending] |
-| Format-only, step 10 | [pending] | [pending] | [pending] | [pending] | [pending] |
-| Format-only, step 25 | [pending] | [pending] | [pending] | [pending] | [pending] |
-| Format-only, step 50 | [pending] | [pending] | [pending] | [pending] | [pending] |
+| Arm / checkpoint | Overall | Easy | Medium | Hard | Changed vs. SFT (fixed IDs) | Training time; GPU |
+|---|---:|---:|---:|---:|---|---|
+| Exact, step 10 | **299/300 (99.67%)** | 100/100 | 100/100 | 99/100 | Fixed 0009, 0137; none regressed | 15:09; A100-SXM4-40GB |
+| Exact, step 25 | 299/300 (99.67%) | 100/100 | 100/100 | 99/100 | Fixed 0009, 0137; none regressed | 15:09; A100-SXM4-40GB |
+| Exact, step 50 | 298/300 (99.33%) | 100/100 | 100/100 | 98/100 | Fixed 0009, 0137; regressed 0095 | 15:09; A100-SXM4-40GB |
+| Format-only, step 10 | 297/300 (99.00%) | 100/100 | 100/100 | 97/100 | No prediction changes; errors 0009, 0108, 0137 remain | 14:47; A100-SXM4-40GB |
+| Format-only, step 25 | 296/300 (98.67%) | 100/100 | 99/100 | 97/100 | Fixed 0137; regressed 0105 | 14:47; A100-SXM4-40GB |
+| Format-only, step 50 | 297/300 (99.00%) | 100/100 | 100/100 | 97/100 | No prediction changes; errors 0009, 0108, 0137 remain | 14:47; A100-SXM4-40GB |
 
-The highest-scoring P0 submission was E3 step 50, public Kaggle score 0.99444. P1 candidate selection and any later leaderboard entries use full validation accuracy; public Kaggle scores remain a secondary check. The committed final adapter and submission are identified in [`final/README.md`](../final/README.md).
+The format-only step-50 validation was rerun locally on an NVIDIA GeForce RTX 5060 Laptop GPU because its A100 evaluation job remained queued; the same HF greedy protocol and full validation split were used.
+
+The highest-scoring P0 submission was E3 step 50, public Kaggle score 0.99444. The current final candidate is P1 exact-reward step 10, selected by its 299/300 score on all validation IDs; its public score is pending. Public Kaggle scores remain a secondary check. The committed final adapter and submission are identified in [`final/README.md`](../final/README.md).
 
 We audited the generated traces for all twelve P0 test candidates (7,200 completions total). Every completion ended with `finish_reason=stop`, every answer parsed, and the longest completion was 77 characters, well below the 128-token cap. The hidden test labels are unavailable, so this audit rules out observed formatting and truncation failures but cannot identify test-set arithmetic errors.
 
@@ -64,13 +67,13 @@ Across 200 steps, exact reward averaged 0.9769 and 90.33% of groups had zero rew
 
 **Representative success:** validation ID 0003, `66 × 78 − 26`. E3 produces the correct partial products, sum (5,148), and subtraction (5,122), then `FINAL: 5122`.
 
-**Failure 1:** ID 0095, `57 × 79 − 22`. The trace computes the tens partial product as `57 × 70 = 4090` rather than 3990, leading to the wrong final answer 4581 instead of 4481. This is a multiplication place-value error.
+**Failure 1 (P0 and P1 step 50):** ID 0095, `57 × 79 − 22`. The trace computes the tens partial product as `57 × 70 = 4090` rather than 3990, leading to the wrong final answer 4581 instead of 4481. This is a multiplication place-value error. P1 step 10 corrects it, but the later checkpoint regresses it.
 
 **Failure 2:** ID 0108, `78 × 97 − 68`. Both partial products and their sum are correct, but the trace says `7566 − 68 = 7598`; the correct answer is 7498. This is a subtraction error after correct multiplication. Both errors appear within the generation limit and include a parseable final line. Neither selected validation error was truncated; both finished with the normal `stop` reason.
 
 ## Limitations and next steps
 
-P0 is a single rollout seed with only a one-question net GRPO improvement; validation differences may reflect seed noise. There are only two errors in the selected validation policy, so failure-mode conclusions are necessarily narrow. The 0.99444 public score is based on the public subset and can differ from the private score. P1 tests whether the one-question gain appears under a second rollout seed and whether early checkpoints retain it. Planned error analysis will inspect invalid outputs, stop reasons and token-limit truncation, then prioritize cheap interventions: trace formatting, more SFT steps, reward shaping, and checkpoint averaging. Any candidate change will retain the single-greedy-completion protocol and be selected by the complete validation set.
+The P1 replication supports a positive but small exact-reward contribution: both seeds score one question above SFT at step 50, while the best checkpoint is one question above SFT in P0 and two above in P1. Format-only reward remains at or below the SFT baseline, so format compliance alone does not explain the gain. The selected P1 policy has one remaining validation error, ID 0108, a final subtraction error after correct multiplication. Its 600 test completions all stopped normally, parsed as integers, and stayed below the 128-token generation limit; hidden labels prevent measuring test arithmetic accuracy. The supplied two-epoch SFT trial scored lower than one epoch (294/300 versus 297/300). Trace formatting and inference-time repair were not changed because all audited completions were valid and the assignment permits only one plain greedy completion with no tools. A 50/50 LoRA parameter average of P1 steps 10 and 25 was also evaluated with the same 300-question HF greedy protocol. It tied at 299/300 and produced exactly the same predictions as step 10, so the earlier checkpoint remains selected.
 
 The supplied starter gives no improvement over the frozen base in this reproduction. The SFT warm start produces a large gain (+158/300), whereas exact-reward GRPO adds one question over SFT. We therefore treat SFT as the main source of the current performance and GRPO as a promising but unconfirmed incremental contribution.
 
@@ -86,4 +89,4 @@ The supplied starter gives no improvement over the frozen base in this reproduct
 
 ## Reproducibility and artifacts
 
-Code, configurations, commands, decisions and the exact inference script (`grpo_arith/inference.py`) are in the linked public repository. P0 results are in `reports/p0/README.md`. Private weights and per-row CSVs stay outside Git. Selected test CSV SHA-256: `3e3aff2017a823b0b88c45dab454e050e9fbfc6e770f99db04415a656af0eee6`.
+Code, configurations, commands, decisions and the exact inference script (`grpo_arith/inference.py`) are in the linked public repository. The final P1 step-10 adapter and its 600-row submission CSV are committed under `final/`; their SHA-256 hashes are recorded in `final/README.md`. P0 results are in `reports/p0/README.md`.

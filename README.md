@@ -4,7 +4,7 @@ This solo NYU Deep Learning project by Kaiwen Yang evaluates whether group-relat
 
 Kaggle: team `Kevin_1220` (username `kevin1220`), competition `nyu-dl-f26-project-2`.
 
-On the 300-question validation set, the one-epoch SFT warm start scored 297/300. The selected exact-reward GRPO checkpoint scored 298/300, including 98/100 hard questions. [P0 validation report and training curves](reports/p0/README.md)
+On the 300-question validation set, the one-epoch SFT warm start scored 297/300. The selected seed-43 exact-reward checkpoint scored 299/300, including 99/100 hard questions; it fixes two SFT errors without regressing a correct answer. [P0 validation report and training curves](reports/p0/README.md) · [Final adapter and submission](final/README.md)
 
 ## Data and evaluation protocol
 
