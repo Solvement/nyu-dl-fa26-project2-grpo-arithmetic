@@ -403,3 +403,7 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** The assignment requires methodological disclosure, citations for reused starter code and coding assistants, and training time/GPU details for the reported methods.
 - **Choice and reasons.** Name `grpo_arith/traces.py` and state it generates traces only from the 1,800 provided training examples and answers. Cite the supplied starter files and the coding assistants, and report the measured A100 Slurm elapsed time for the starter, both SFT runs, and P0 reward arms. Preserve the eight-page maximum.
 - **Deferred.** Final candidate results, reward table outputs, and the final adapter/CSV hashes will be filled after P1 inference and selection.
+
+## C65 · 2026-12-04 · Reconcile P0 documentation with the authorized Kaggle uploads
+- **Background and options.** The P0 README still claimed matched submissions were disabled and P1 awaited coordinator approval after the owner had authorized all daily slots and the five 2026-12-04 uploads had been made.
+- **Choice and reasons.** Update the README to record the C43 reversal, point to the submission ledger, and replace the stale P1 proposal with the executed seed-43 design and project report.
