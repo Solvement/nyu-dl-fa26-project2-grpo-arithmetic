@@ -35,7 +35,7 @@ def main() -> None:
                 **{key: float(row[key]) for key, _, _ in METRICS if row[key]},
             })
 
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 12})
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 14})
     fig, axes = plt.subplots(2, 2, figsize=(13, 8), sharex=True, layout="constrained")
     for ax, (metric, title, ylim) in zip(axes.flat, METRICS):
         for run, (label, color, style) in RUNS.items():
@@ -50,18 +50,18 @@ def main() -> None:
                 linewidth=1.8 if "seed43" in run else 1.4,
                 label=label,
             )
-        ax.set_title(title, fontsize=17, pad=9, weight="semibold")
-        ax.set_xlabel("Optimizer step", fontsize=15)
-        ax.set_ylabel(title, fontsize=15)
-        ax.tick_params(axis="both", labelsize=12)
+        ax.set_title(title, fontsize=19, pad=9, weight="semibold")
+        ax.set_xlabel("Optimizer step", fontsize=17)
+        ax.set_ylabel(title, fontsize=17)
+        ax.tick_params(axis="both", labelsize=14)
         ax.grid(True, alpha=0.2, linewidth=0.6)
         ax.set_xlim(0, 205)
         if ylim:
             ax.set_ylim(*ylim)
     handles, labels = axes.flat[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="outside lower center", ncol=3, frameon=False,
-               fontsize=13, columnspacing=2.0, handlelength=2.5)
-    fig.suptitle("Training curves · P0 and P1 rollout seeds", fontsize=20, weight="bold")
+               fontsize=15, columnspacing=2.0, handlelength=2.5)
+    fig.suptitle("Training curves · P0 and P1 rollout seeds", fontsize=22, weight="bold")
     fig.savefig(OUTPUT, dpi=240, bbox_inches="tight")
     plt.close(fig)
     print(f"Wrote {OUTPUT}")

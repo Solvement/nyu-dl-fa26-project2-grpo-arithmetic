@@ -438,7 +438,7 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 ## C71 · 2026-12-04 · Address the coordinator's report review
 - **Background and options.** Review found a stale pre-P1 conclusion, a compressed P0-only figure, ambiguous per-checkpoint training times, and insufficient discussion of configuration tradeoffs and lessons.
 - **Choice and reasons.** Reconcile the limitations conclusion with both rollout seeds; render one full-width figure with P0 and P1 curves; label seed-43 times as each 50-step run's total; add the requested lessons and representative medium and hard successes. Keep the report under the eight-page limit and put the course line, author, repository, and Kaggle identity on separate cover lines.
-- **Result.** The rebuilt PDF remains four pages. The figure is full width and its axis labels and legend are readable; notebook outputs now display that combined figure. The final LoRA table awaits the controlled q/v run.
+- **Result.** The rebuilt PDF remains four pages. The figure is full width with enlarged axis labels and legend; notebook outputs display the same combined figure. The final LoRA table awaits the controlled q/v run.
 
 ## C72 · 2026-12-04 · Launch the matched q/v rank-8 LoRA control
 - **Background and options.** The report review asks for a controlled test because the supplied starter changes LoRA placement and the GRPO recipe together. The q/v rank-8 run can isolate placement/rank while preserving the same one-epoch SFT warm start and seed-43 exact-reward GRPO recipe.
