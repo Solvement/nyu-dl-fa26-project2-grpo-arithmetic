@@ -319,3 +319,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** The initial attempt produced seven scored checkpoints with private test files. Slurm cancelled the first attempt's random step-50 evaluation during provisioning. The format step-50 evaluation and the corresponding two test jobs were still pending. The three absent step-200 adapters had already caused the other evaluation failures.
 - **Choice and reasons.** Cancel the three pending jobs from the superseded attempt and its impossible downstream dependencies. Retain its seven completed files, all stage histories and accounting. The matched rerun scores all twelve checkpoints independently.
 - **Rejected.** Provisioning replacement nodes for the old and the corrected graph concurrently would duplicate a comparison whose requested endpoint the old graph never reached.
+
+## C50 · 2026-12-03 · Isolate the corrected Slurm graph and verify the final step
+
+- **Background and options.** The original run contains completed model and evaluation artifacts. Overwriting its directories would obscure which sampler produced the evidence.
+- **Choice and reasons.** Submit the three corrected fits in an isolated checkout and run directory. Copy each arm's resolved configuration, change only its output path, and use the same SFT adapter and pass-rate file. A zero-GPU gate checks the actual 200-step history and numbered checkpoint before all four HF evaluations. Rank on the exact 300 official validation IDs.
+- **Rejected.** Reusing the previous evaluation directories or mixing checkpoints across trajectories would make the cost and checkpoint comparison ambiguous.
