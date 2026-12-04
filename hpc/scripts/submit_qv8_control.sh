@@ -12,11 +12,15 @@ cd "${PROJECT_DIR}"
 common=(--parsable --account="${ACCOUNT}" --partition="${PARTITION}" --nodes=1
   --ntasks=1 --cpus-per-task=8 --mem=48G --gres=gpu:1)
 
-sft_id="$(sbatch "${common[@]}" --time=01:00:00 \
-  --output="${SCRATCH_DIR}/logs/p1-qv8-sft-%j.out" \
-  --error="${SCRATCH_DIR}/logs/p1-qv8-sft-%j.err" \
-  --export="ALL,SCRATCH_DIR=${SCRATCH_DIR},PROJECT_DIR=${PROJECT_DIR},CONFIG=p1_qv8_sft,USE_VLLM=0" \
-  "${TEMPLATE}")"
+if [[ -n "${EXISTING_SFT_JOB_ID:-}" ]]; then
+  sft_id="${EXISTING_SFT_JOB_ID}"
+else
+  sft_id="$(sbatch "${common[@]}" --time=01:00:00 \
+    --output="${SCRATCH_DIR}/logs/p1-qv8-sft-%j.out" \
+    --error="${SCRATCH_DIR}/logs/p1-qv8-sft-%j.err" \
+    --export="ALL,SCRATCH_DIR=${SCRATCH_DIR},PROJECT_DIR=${PROJECT_DIR},CONFIG=p1_qv8_sft,USE_VLLM=0" \
+    "${TEMPLATE}")"
+fi
 
 grpo_id="$(sbatch "${common[@]}" --time=01:00:00 --dependency="afterok:${sft_id}" \
   --output="${SCRATCH_DIR}/logs/p1-qv8-e3-%j.out" \

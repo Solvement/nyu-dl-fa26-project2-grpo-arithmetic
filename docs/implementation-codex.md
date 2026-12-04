@@ -447,5 +447,5 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 
 ## C73 · 2026-12-04 · Align the controlled GRPO adapter configuration
 - **Background and options.** The first controlled GRPO job failed before training because it inherited the main method's mixed LoRA rank/placement from its base config while loading the q/v rank-8 SFT adapter.
-- **Choice and reasons.** Override the GRPO config's LoRA fields to match the q/v rank-8 adapter exactly, then rerun the detached chain. No model code or training recipe changes are needed.
+- **Choice and reasons.** Override the GRPO config's LoRA fields to match the q/v rank-8 adapter exactly, then rerun the detached chain. Reuse completed SFT job 56106 instead of spending A100 time repeating it; the submitter accepts an existing successful SFT job ID for this purpose.
 - **Result.** The exception was `The SFT adapter LoRA settings do not match cfg['lora']`. SFT job 56106 completed in 1:42; GRPO job 56107 failed in 0:47 and all dependent inference jobs were skipped. The corrected config is ready to pull and resubmit; the failed attempt will not be reported as an experiment result.
