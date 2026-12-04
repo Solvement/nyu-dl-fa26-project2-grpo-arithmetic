@@ -325,3 +325,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** The original run contains completed model and evaluation artifacts. Overwriting its directories would obscure which sampler produced the evidence.
 - **Choice and reasons.** Submit the three corrected fits in an isolated checkout and run directory. Copy each arm's resolved configuration, change only its output path, and use the same SFT adapter and pass-rate file. A zero-GPU gate checks the actual 200-step history and numbered checkpoint before all four HF evaluations. Rank on the exact 300 official validation IDs.
 - **Rejected.** Reusing the previous evaluation directories or mixing checkpoints across trajectories would make the cost and checkpoint comparison ambiguous.
+
+## C51 · 2026-12-03 · Submit the verified 200-step comparison
+
+- **Background and options.** The corrected trainer and launcher passed the native CPU-node preflight against the original resolved configurations, checkpoint parent and profile.
+- **Choice and reasons.** Submit A100 training jobs 55491 (exact), 55497 (format) and 55503 (random) from commit `fa5e9d9`. Jobs 55492–55509 gate, evaluate and rank their checkpoints. Jobs 55510–55521 only prepare private candidate files; zero-GPU job 55522 packages outputs and Slurm accounting after the candidate jobs finish.
+- **Rejected.** Publishing prediction files or sending any candidate to Kaggle is outside the current approval. Candidate selection uses all 300 validation rows.
