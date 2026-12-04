@@ -444,3 +444,8 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background and options.** The report review asks for a controlled test because the supplied starter changes LoRA placement and the GRPO recipe together. The q/v rank-8 run can isolate placement/rank while preserving the same one-epoch SFT warm start and seed-43 exact-reward GRPO recipe.
 - **Choice and reasons.** Submit detached A100 SFT and GRPO jobs followed by full validation and test inference for steps 10, 25, and 50. Keep the report provisional until these outputs are evaluated.
 - **Execution.** Slurm submitted SFT job 56106 and dependent GRPO job 56107 through the OOD Jupyter terminal; dependent SFT validation and six checkpoint inference jobs are queued by the same script. Training results, elapsed times, and exact prediction changes remain pending.
+
+## C73 · 2026-12-04 · Align the controlled GRPO adapter configuration
+- **Background and options.** The first controlled GRPO job failed before training because it inherited the main method's mixed LoRA rank/placement from its base config while loading the q/v rank-8 SFT adapter.
+- **Choice and reasons.** Override the GRPO config's LoRA fields to match the q/v rank-8 adapter exactly, then rerun the detached chain. No model code or training recipe changes are needed.
+- **Result.** The exception was `The SFT adapter LoRA settings do not match cfg['lora']`. SFT job 56106 completed in 1:42; GRPO job 56107 failed in 0:47 and all dependent inference jobs were skipped. The corrected config is ready to pull and resubmit; the failed attempt will not be reported as an experiment result.

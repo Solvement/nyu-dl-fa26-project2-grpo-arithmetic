@@ -1,6 +1,12 @@
 {
   "extends": "p1_e3_seed43.json",
   "seed": 43,
+  "lora": {
+    "r": 8,
+    "alpha": 16,
+    "target_modules": ["q_proj", "v_proj"],
+    "rank_pattern": {}
+  },
   "steps": 50,
   "save_steps": 5,
   "adapter": "runs/p1_qv8_sft/adapter",
