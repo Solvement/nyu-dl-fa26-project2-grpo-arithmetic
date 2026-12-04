@@ -3,6 +3,7 @@
 **NYU Deep Learning Project 2 · Fall 2026**  
 **Team member:** Kaiwen Yang (solo)  
 **Code:** [Solvement/nyu-dl-fa26-project2-grpo-arithmetic](https://github.com/Solvement/nyu-dl-fa26-project2-grpo-arithmetic)
+**Kaggle:** Team `Kevin_1220` (username `kevin1220`), competition `nyu-dl-f26-project-2`
 
 ## Overview and findings
 

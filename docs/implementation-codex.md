@@ -394,3 +394,7 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 ## C62 · 2026-12-04 · Use the owner-confirmed solo author name
 - **Background and options.** The assignment report requires team member names. The owner confirmed that the project is solo and supplied the author name Kaiwen Yang.
 - **Choice and reasons.** Replace the report placeholder with “Kaiwen Yang (solo)” and identify the project author in the README. Include no email address or NetID.
+
+## C63 · 2026-12-04 · Identify the competition submission on the report
+- **Background and options.** The coordinator confirmed that graders need a direct mapping from this report and public repository to the Kaggle entry.
+- **Choice and reasons.** Add the owner-provided Kaggle team `Kevin_1220`, username `kevin1220`, and competition `nyu-dl-f26-project-2` to the report cover and README. Keep the author identity separate and do not include an email or NetID.
