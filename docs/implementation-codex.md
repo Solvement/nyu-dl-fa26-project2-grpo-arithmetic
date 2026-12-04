@@ -463,3 +463,9 @@ Append new entries in chronological order. A changed decision gets a new ID refe
 - **Background.** Report review caught wording that could imply the two-epoch SFT experiment came from the supplied starter.
 - **Choice and reasons.** Change it to “Our two-epoch SFT trial,” which accurately identifies this project's experiment.
 - **Result.** Report source corrected; final PDF rebuild and push are pending with the next complete report update.
+
+## C77 · 2026-12-04 · Record fresh-clone cross-GPU reproduction
+- **Background and options.** The coordinator requested running the exact final README inference command from a fresh clone on the RTX 5060 for validation and test, comparing all test answers with the A100-generated committed CSV, and investigating batch and precision differences without changing the selected adapter.
+- **Choice and reasons.** Keep the P1 seed-43 step-10 adapter and documented batch-8 command unchanged while checking numerical repeatability. Both platforms use BF16 weights and left padding, but the software stacks differ (A100 PyTorch 2.6.0+cu124; laptop RTX 5060 PyTorch 2.7.1+cu128).
+- **Result.** The RTX 5060 exact command returned 299/300 validation accuracy and matched 597/600 test predictions. The three changed IDs are test_0384 (78*9), test_0442 (54*77-78), and test_0592 (67*6). A batch-size-1 probe changed the 0442 prediction to match A100 while the other two stayed at their RTX batch-8 answers, so batching explains one mismatch but not all. A full 600-row batch-size-1 comparison is still running. No causal attribution beyond observed batch sensitivity is claimed; README and report now disclose the tested hardware and results.
+- **Decision.** Do not change the adapter or official inference path based on the partial probe; wait for the full singleton comparison before deciding whether a batching fix is warranted.

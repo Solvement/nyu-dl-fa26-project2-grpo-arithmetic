@@ -18,3 +18,7 @@ python -m grpo_arith --config configs/e0_base.json --adapter final/adapter --dat
 ```
 
 This uses the fixed HF greedy path in `grpo_arith/inference.py`, the shared project prompt and parser, one completion per question, and at most 128 new tokens. Compare `final/reproduction/submission.csv` with `final/submission.csv`; verify it with `python -m grpo_arith.submission final/reproduction`.
+
+### Cross-GPU reproduction
+
+The exact command above was run from a fresh clone of `origin/main` on an NVIDIA A100-SXM4-40GB (PyTorch 2.6.0+cu124) and an NVIDIA GeForce RTX 5060 Laptop GPU (PyTorch 2.7.1+cu128). Both selected BF16 weights and left padding. The RTX 5060 reproduced validation accuracy at 299/300 and matched 597/600 answers in the committed A100-generated test CSV. Three test answers differed (`test_0384`, `test_0442`, `test_0592`); singleton probes showed one answer also depends on batch composition, while two differences persisted. This is consistent with numerical sensitivity across execution environments, but the precise cause is not established. The selected adapter and batch-8 inference command remain unchanged.
