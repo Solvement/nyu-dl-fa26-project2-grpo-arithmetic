@@ -69,6 +69,48 @@ E0 reproduces the starter training settings, including its 64-token training rol
 
 E3 uses Dr. GRPO with exact-match reward, G=8, temperature 1, no KL penalty, and no division by the group's reward standard deviation. The pass-rate curriculum retains around 10% of perfect training rows for replay and doubles rows with pass rates from 0.1 through 0.9. E4a assigns one point for valid formatting and E4b samples independent Bernoulli(0.5) rewards. The optional process reward adds up to 0.2 for correct intermediate arithmetic when the final answer matches. E3/E4 use the one-epoch SFT checkpoint and a single offline profile by default. If validation selects the two-epoch checkpoint, regenerate its profile and pass the same `--adapter` and `--profile-path` overrides to all three runs.
 
+## Reproduce the final model
+
+From a fresh clone, place the provided `train.csv`, `validation.csv`, and `test.csv` at the repository root and use the project's model cache/environment. E2 SFT and E1 profiling use seed 42; the exact-reward and format-only P1 GRPO runs use rollout seed 43. These commands reproduce the one-epoch E2 parent and E1 pass-rate profile, then the exact-reward P1 GRPO run. The P1 config's historical adapter/profile paths are overridden so no dated run directory is required. On NYU HPC, use the commands in the project environment and keep long runs in Slurm jobs.
+
+```bash
+python -m grpo_arith --config configs/e2_sft.json --output-dir runs/e2_sft --no-use-vllm
+python -m grpo_arith --config configs/e1_profile.json --adapter runs/e2_sft/adapter --output-dir runs/e1_sft_profile --no-use-vllm
+python -m grpo_arith --config configs/p1_e3_seed43.json --adapter runs/e2_sft/adapter --profile-path runs/e1_sft_profile/profile.json --output-dir runs/p1_e3_seed43 --no-use-vllm
+```
+
+The seed-43 P1 config runs 50 steps and saves every 5 steps. Evaluate the selected step 10 on the full validation split and official test order with the same HF greedy protocol:
+
+```bash
+python -m grpo_arith --config configs/e0_base.json --adapter runs/p1_e3_seed43/trainer/checkpoint-10 --data validation.csv --output-dir runs/p1_e3_seed43/validation/step-10 --no-use-vllm
+python -m grpo_arith --config configs/e0_base.json --adapter runs/p1_e3_seed43/trainer/checkpoint-10 --data test.csv --output-dir runs/p1_e3_seed43/test/step-10 --no-use-vllm
+python -m grpo_arith.submission runs/p1_e3_seed43/test/step-10
+```
+
+The format-only P1 seed-43 control uses the same E2 parent and E1 profile; its config has the same historical paths, so override both:
+
+```bash
+python -m grpo_arith --config configs/p1_e4a_seed43.json --adapter runs/e2_sft/adapter --profile-path runs/e1_sft_profile/profile.json --output-dir runs/p1_e4a_seed43 --no-use-vllm
+```
+
+The controlled q/v rank-8 variation starts with its own one-epoch SFT adapter and uses the E1 profile from the broad-LoRA E2 parent, as in the experiment. The config's historical profile path is overridden:
+
+```bash
+python -m grpo_arith --config configs/p1_qv8_sft.json --output-dir runs/p1_qv8_sft --no-use-vllm
+python -m grpo_arith --config configs/p1_qv8_e3_seed43.json --adapter runs/p1_qv8_sft/adapter --profile-path runs/e1_sft_profile/profile.json --output-dir runs/p1_qv8_e3_seed43 --no-use-vllm
+```
+
+For the format-only and q/v controls, evaluate checkpoints 10, 25, and 50 on validation and test using their respective checkpoint roots (`runs/p1_e4a_seed43/trainer` and `runs/p1_qv8_e3_seed43/trainer`):
+
+```bash
+for step in 10 25 50; do
+  python -m grpo_arith --config configs/e0_base.json --adapter "CHECKPOINT_ROOT/checkpoint-$step" --data validation.csv --output-dir "CONTROL_RUN/validation/step-$step" --no-use-vllm
+  python -m grpo_arith --config configs/e0_base.json --adapter "CHECKPOINT_ROOT/checkpoint-$step" --data test.csv --output-dir "CONTROL_RUN/test/step-$step" --no-use-vllm
+done
+```
+
+Replace `CHECKPOINT_ROOT` and `CONTROL_RUN` with the corresponding paths above. The final selected adapter and 600-row submission are also committed under [`final/`](final/). The P1 step-10/25 LoRA average reported in the paper can be recreated with `python reports/average_adapters.py <step-10-adapter> <step-25-adapter> <output-directory>`; it tied validation accuracy and predictions with step 10 and was not selected.
+
 ### Five-step smoke test
 
 The laptop smoke test scored 13/30 for the frozen base, 13/30 after SFT and 16/30 after continuing with GRPO. See the [measured runs, CPU test output and difficulty breakdown](reports/smoke/README.md).
